@@ -1,0 +1,365 @@
+{
+ "description": "First arXiv submissions of 2018 in 12 categories, always version 1, so every text predates LLM writing assistants. Papers alternate between the tune and test splits.",
+ "papers": [
+  {
+   "id": "1801.00384v1",
+   "category": "cs.LG",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00393v1",
+   "category": "cs.LG",
+   "split": "test"
+  },
+  {
+   "id": "1801.00507v1",
+   "category": "cs.LG",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00512v1",
+   "category": "cs.LG",
+   "split": "test"
+  },
+  {
+   "id": "1801.00515v1",
+   "category": "cs.LG",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00548v1",
+   "category": "cs.LG",
+   "split": "test"
+  },
+  {
+   "id": "1801.00388v1",
+   "category": "cs.CL",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00409v1",
+   "category": "cs.CL",
+   "split": "test"
+  },
+  {
+   "id": "1801.00428v1",
+   "category": "cs.CL",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00453v1",
+   "category": "cs.CL",
+   "split": "test"
+  },
+  {
+   "id": "1801.00532v1",
+   "category": "cs.CL",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00554v1",
+   "category": "cs.CL",
+   "split": "test"
+  },
+  {
+   "id": "1801.00903v1",
+   "category": "cs.SE",
+   "split": "tune"
+  },
+  {
+   "id": "1801.01025v1",
+   "category": "cs.SE",
+   "split": "test"
+  },
+  {
+   "id": "1801.01275v1",
+   "category": "cs.SE",
+   "split": "tune"
+  },
+  {
+   "id": "1802.02971v1",
+   "category": "cs.SE",
+   "split": "test"
+  },
+  {
+   "id": "1801.08598v1",
+   "category": "cs.SE",
+   "split": "tune"
+  },
+  {
+   "id": "1801.02075v1",
+   "category": "cs.SE",
+   "split": "test"
+  },
+  {
+   "id": "1801.01037v1",
+   "category": "cs.DC",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00540v1",
+   "category": "cs.DC",
+   "split": "test"
+  },
+  {
+   "id": "1801.00742v1",
+   "category": "cs.DC",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00837v1",
+   "category": "cs.DC",
+   "split": "test"
+  },
+  {
+   "id": "1801.00936v1",
+   "category": "cs.DC",
+   "split": "tune"
+  },
+  {
+   "id": "1801.01087v1",
+   "category": "cs.DC",
+   "split": "test"
+  },
+  {
+   "id": "1801.00382v1",
+   "category": "stat.ME",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00569v1",
+   "category": "stat.ME",
+   "split": "test"
+  },
+  {
+   "id": "1801.00571v1",
+   "category": "stat.ME",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00591v1",
+   "category": "stat.ME",
+   "split": "test"
+  },
+  {
+   "id": "1801.00718v1",
+   "category": "stat.ME",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00736v1",
+   "category": "stat.ME",
+   "split": "test"
+  },
+  {
+   "id": "1801.00734v1",
+   "category": "econ.EM",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00973v1",
+   "category": "econ.EM",
+   "split": "test"
+  },
+  {
+   "id": "1801.01093v1",
+   "category": "econ.EM",
+   "split": "tune"
+  },
+  {
+   "id": "1801.01792v1",
+   "category": "econ.EM",
+   "split": "test"
+  },
+  {
+   "id": "1801.01811v1",
+   "category": "econ.EM",
+   "split": "tune"
+  },
+  {
+   "id": "1801.02958v1",
+   "category": "econ.EM",
+   "split": "test"
+  },
+  {
+   "id": "1801.00383v1",
+   "category": "physics.soc-ph",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00462v1",
+   "category": "physics.soc-ph",
+   "split": "test"
+  },
+  {
+   "id": "1801.00588v1",
+   "category": "physics.soc-ph",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00641v1",
+   "category": "physics.soc-ph",
+   "split": "test"
+  },
+  {
+   "id": "1801.00665v1",
+   "category": "physics.soc-ph",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00815v1",
+   "category": "physics.soc-ph",
+   "split": "test"
+  },
+  {
+   "id": "1801.00683v1",
+   "category": "q-bio.PE",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00982v1",
+   "category": "q-bio.PE",
+   "split": "test"
+  },
+  {
+   "id": "1801.01146v1",
+   "category": "q-bio.PE",
+   "split": "tune"
+  },
+  {
+   "id": "1801.01337v1",
+   "category": "q-bio.PE",
+   "split": "test"
+  },
+  {
+   "id": "1801.01399v1",
+   "category": "q-bio.PE",
+   "split": "tune"
+  },
+  {
+   "id": "1801.01584v1",
+   "category": "q-bio.PE",
+   "split": "test"
+  },
+  {
+   "id": "1801.00378v1",
+   "category": "math.CO",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00399v1",
+   "category": "math.CO",
+   "split": "test"
+  },
+  {
+   "id": "1801.00413v1",
+   "category": "math.CO",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00416v1",
+   "category": "math.CO",
+   "split": "test"
+  },
+  {
+   "id": "1801.00438v1",
+   "category": "math.CO",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00466v1",
+   "category": "math.CO",
+   "split": "test"
+  },
+  {
+   "id": "1801.00681v1",
+   "category": "q-fin.ST",
+   "split": "tune"
+  },
+  {
+   "id": "1801.01777v1",
+   "category": "q-fin.ST",
+   "split": "test"
+  },
+  {
+   "id": "1801.02205v1",
+   "category": "q-fin.ST",
+   "split": "tune"
+  },
+  {
+   "id": "1801.05770v1",
+   "category": "q-fin.ST",
+   "split": "test"
+  },
+  {
+   "id": "1801.05295v1",
+   "category": "q-fin.ST",
+   "split": "tune"
+  },
+  {
+   "id": "1801.06373v1",
+   "category": "q-fin.ST",
+   "split": "test"
+  },
+  {
+   "id": "1801.00408v1",
+   "category": "astro-ph.GA",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00531v1",
+   "category": "astro-ph.GA",
+   "split": "test"
+  },
+  {
+   "id": "1801.00537v1",
+   "category": "astro-ph.GA",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00565v1",
+   "category": "astro-ph.GA",
+   "split": "test"
+  },
+  {
+   "id": "1801.00598v1",
+   "category": "astro-ph.GA",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00604v1",
+   "category": "astro-ph.GA",
+   "split": "test"
+  },
+  {
+   "id": "1801.00418v1",
+   "category": "eess.SP",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00484v1",
+   "category": "eess.SP",
+   "split": "test"
+  },
+  {
+   "id": "1801.03824v1",
+   "category": "eess.SP",
+   "split": "tune"
+  },
+  {
+   "id": "1801.00668v1",
+   "category": "eess.SP",
+   "split": "test"
+  },
+  {
+   "id": "1801.02470v1",
+   "category": "eess.SP",
+   "split": "tune"
+  },
+  {
+   "id": "1801.02471v1",
+   "category": "eess.SP",
+   "split": "test"
+  }
+ ]
+}

@@ -73,6 +73,7 @@ class FormulaicContrastRule(BaseRule):
                             rule_id=self.meta.id,
                             severity=severity,
                             line=sentence.line,
+                            offset=sentence.start,
                             end_line=sentence.end_line,
                             section=sentence.section,
                             message="Formulaic AI contrast structure detected.",
@@ -114,6 +115,7 @@ class EmptyTriadRule(BaseRule):
                             rule_id=self.meta.id,
                             severity=severity,
                             line=sentence.line,
+                            offset=sentence.start,
                             end_line=sentence.end_line,
                             section=sentence.section,
                             message=f'Buzzword rule-of-three padding: "{m.group(0)}"',
@@ -149,7 +151,7 @@ class EmDashOveruseRule(BaseRule):
 
         for para in doc.paragraphs:
             total_words += para.word_count
-            count = len(_EM_DASH_RE.findall(para.raw_text))
+            count = len(_EM_DASH_RE.findall(para.text))
             total_dashes += count
             if count > config.max_em_dashes_per_paragraph:
                 issues.append(
@@ -157,6 +159,7 @@ class EmDashOveruseRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=para.line,
+                        offset=para.start,
                         end_line=para.end_line,
                         section=para.section,
                         message=f"Paragraph uses {count} em-dashes (limit: {config.max_em_dashes_per_paragraph}).",
@@ -243,7 +246,7 @@ class MechanicalTransitionRule(BaseRule):
 
         # 2. Consecutive paragraphs starting with mechanical transitions inside a section
         for sec in doc.sections:
-            prose_paras = [p for p in sec.paragraphs if not p.is_list_item and p.sentences]
+            prose_paras = [p for p in sec.paragraphs if p.kind == "prose" and p.sentences]
             p_streak: list[tuple[int, str]] = []
             for p in prose_paras:
                 m = _TRANSITION_START_RE.match(p.sentences[0].text)
@@ -304,7 +307,7 @@ class PassiveClusterRule(BaseRule):
         limit = config.max_consecutive_passive
 
         for para in doc.paragraphs:
-            if para.is_list_item:
+            if para.kind != "prose":
                 continue
             streak: list[int] = []
             for s in para.sentences:
@@ -374,6 +377,7 @@ class FormulaicConclusionRule(BaseRule):
                                 rule_id=self.meta.id,
                                 severity=severity,
                                 line=sentence.line,
+                                offset=sentence.start,
                                 end_line=sentence.end_line,
                                 section=sentence.section,
                                 message="Formulaic AI conclusion phrasing.",

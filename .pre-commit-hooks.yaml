@@ -1,0 +1,13 @@
+- id: englisheslint
+  name: EnglishEslint
+  description: Lint academic English in LaTeX and Markdown files.
+  entry: englisheslint check
+  language: python
+  types_or: [tex, markdown]
+
+- id: englisheslint-fix
+  name: EnglishEslint (fix)
+  description: Apply safe replacements, then lint academic English in LaTeX and Markdown files.
+  entry: englisheslint check --fix
+  language: python
+  types_or: [tex, markdown]

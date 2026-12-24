@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from englisheslint.config import LintConfig
+from englisheslint.fixes import suggest_fix
 from englisheslint.lexicons.academic_data import (
     AI_CLICHES,
     AI_OPENINGS,
@@ -12,6 +13,7 @@ from englisheslint.lexicons.academic_data import (
     EMPTY_INTENSIFIERS,
     INFLATED_WORDS,
     INFORMAL_PHRASES,
+    LEGITIMATE_CONTEXTS,
     WEAK_HEDGES,
     ZOMBIE_NOUNS,
 )
@@ -35,7 +37,21 @@ _ZOMBIE_PATTERNS = _compile_phrase_map(ZOMBIE_NOUNS)
 _INFLATED_PATTERNS = _compile_phrase_map(INFLATED_WORDS)
 _INTENSIFIER_PATTERNS = _compile_phrase_map(EMPTY_INTENSIFIERS)
 _INFORMAL_PATTERNS = _compile_phrase_map(INFORMAL_PHRASES)
+_BANLIST_LABEL = "Banned phrase"
 _CONTRACTION_RE = re.compile(CONTRACTIONS_RE_PATTERN, re.IGNORECASE)
+
+
+_LEGITIMATE = {
+    phrase: (re.compile(before, re.IGNORECASE), re.compile(after, re.IGNORECASE))
+    for phrase, (before, after) in LEGITIMATE_CONTEXTS.items()
+}
+
+
+def _is_legitimate(phrase: str, text: str, start: int, end: int) -> bool:
+    if phrase not in _LEGITIMATE:
+        return False
+    before, after = _LEGITIMATE[phrase]
+    return bool(before.search(text[:start].rstrip()) or after.search(text[end:].lstrip()))
 
 
 def _scan_phrase_patterns(
@@ -45,16 +61,14 @@ def _scan_phrase_patterns(
     severity: Severity,
     patterns: list[tuple[re.Pattern, str, str]],
     label: str,
-    extra_map: dict[str, str] | None = None,
+    claimed_by: list[tuple[re.Pattern, str, str]] | None = None,
 ) -> list[Issue]:
+    """Flag every listed phrase, except in inline code or where ``claimed_by`` already matches."""
     issues: list[Issue] = []
-    all_patterns = list(patterns)
-    if extra_map:
-        all_patterns = _compile_phrase_map(extra_map) + all_patterns
 
     for sentence in doc.sentences:
-        claimed_spans: list[tuple[int, int]] = []
-        for regex, phrase, suggestion in all_patterns:
+        claimed_spans = [m.span() for regex, _, _ in claimed_by or () for m in regex.finditer(sentence.text)]
+        for regex, phrase, suggestion in patterns:
             if phrase.lower() in config.ignore_terms:
                 continue
             for m in regex.finditer(sentence.text):
@@ -64,15 +78,22 @@ def _scan_phrase_patterns(
                     continue
                 claimed_spans.append((start, end))
                 matched = m.group(0)
+                if doc.is_code(sentence.offsets[start]):
+                    continue
+                if label != _BANLIST_LABEL and _is_legitimate(phrase, sentence.text, start, end):
+                    continue
                 issues.append(
                     Issue(
                         rule_id=rule_id,
                         severity=severity,
                         line=sentence.line,
+                        offset=sentence.offsets[start],
                         end_line=sentence.end_line,
                         section=sentence.section,
                         message=f'{label}: "{matched}"',
                         suggestion=f"Prefer: {suggestion}",
+                        match=matched,
+                        fix=suggest_fix(sentence, start, end, doc.raw_text),
                         excerpt=make_excerpt(sentence.text),
                     )
                 )
@@ -86,7 +107,7 @@ class AIClicheRule(BaseRule):
         category="lexical",
         default_severity=Severity.ERROR,
         description="Flags common LLM academic clichés and buzzwords.",
-        why="Words like 'delve into', 'tapestry', 'pivotal role', and 'leverage' signal synthetic prose and dilute scientific precision.",
+        why="Words like 'delve into', 'tapestry', 'pivotal role', and 'paradigm shift' signal synthetic prose and dilute scientific precision.",
         example_bad="This paper delves into the intricate interplay of neural architectures.",
         example_good="This paper analyzes how layer width and depth interact in neural networks.",
     )
@@ -105,8 +126,33 @@ class AIClicheRule(BaseRule):
             severity,
             _CLICHE_PATTERNS,
             "AI cliché",
-            extra_map=config.custom_banlist or None,
+            claimed_by=_compile_phrase_map(config.custom_banlist),
         )
+
+
+class CustomBanlistRule(BaseRule):
+    meta = RuleMeta(
+        id="CB001",
+        name="custom-banlist",
+        category="lexical",
+        default_severity=Severity.ERROR,
+        description="Flags phrases listed under custom_banlist in the project configuration.",
+        why="Every project has its own overused or imprecise terms. This rule works independently of AI001.",
+        example_bad="A phrase from your custom_banlist, such as 'magic black box'.",
+        example_good="The replacement you configured, such as 'unexplained model'.",
+    )
+
+    def check(
+        self,
+        doc: Document,
+        config: LintConfig,
+        severity: Severity,
+        code_inventory: CodeInventory | None = None,
+    ) -> list[Issue]:
+        if not config.custom_banlist:
+            return []
+        patterns = _compile_phrase_map(config.custom_banlist)
+        return _scan_phrase_patterns(doc, config, self.meta.id, severity, patterns, _BANLIST_LABEL)
 
 
 class AIOpeningRule(BaseRule):
@@ -141,6 +187,7 @@ class AIOpeningRule(BaseRule):
                             rule_id=self.meta.id,
                             severity=severity,
                             line=first.line,
+                            offset=first.start,
                             end_line=first.end_line,
                             section=first.section,
                             message=f'Generic AI opening: "{m.group(0)}"',
@@ -271,15 +318,18 @@ class AcademicRegisterRule(BaseRule):
         if not config.allow_contractions:
             for sentence in doc.sentences:
                 for m in _CONTRACTION_RE.finditer(sentence.text):
-                    if m.group(0).lower() in config.ignore_terms:
+                    if m.group(0).lower() in config.ignore_terms or doc.is_code(sentence.offsets[m.start()]):
                         continue
                     issues.append(
                         Issue(
                             rule_id=self.meta.id,
                             severity=severity,
                             line=sentence.line,
+                            offset=sentence.offsets[m.start()],
                             end_line=sentence.end_line,
                             section=sentence.section,
+                            match=m.group(0),
+                            fix=suggest_fix(sentence, m.start(), m.end(), doc.raw_text),
                             message=f'Informal contraction in academic text: "{m.group(0)}"',
                             suggestion="Expand the contraction (e.g., 'do not', 'cannot', 'it is').",
                             excerpt=make_excerpt(sentence.text),

@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
-import re
+from collections.abc import Callable
 from pathlib import Path
 
 from englisheslint.config import LintConfig, get_profile
-from englisheslint.models import CodeInventory, Document, Issue, LintReport, SectionStats, Severity
-from englisheslint.parsers import extract_code_inventory, parse_document
+from englisheslint.models import CodeInventory, Document, Fix, Issue, LintReport, SectionStats, Severity
+from englisheslint.parsers import extract_code_inventory, parse_document, parse_file
 from englisheslint.parsers.common import flesch_kincaid_grade, sentence_length_stats
 from englisheslint.rules import ALL_RULES
+from englisheslint.rules.code_grounding import symbols_in_prose
+from englisheslint.source import LineIndex, read_source
+from englisheslint.suppress import find_suppressions, is_suppressed
 
 
 def compute_score(issues: list[Issue], word_count: int) -> int:
     """Compute a 0-100 clarity/humanity score normalized gently by document length."""
+    if word_count == 0:
+        return 0  # nothing was checked, so there is nothing to approve
     if not issues:
         return 100
     raw_penalty = sum(issue.severity.penalty for issue in issues)
@@ -39,9 +44,24 @@ def lint_document(
         found = rule.check(doc, cfg, eff_severity, code_inventory=code_inventory)
         issues.extend(found)
 
+    # Lexical rules know the exact character, which may be on a later line than the sentence start
+    lines = LineIndex(doc.raw_text)
+    for issue in issues:
+        if issue.offset is not None:
+            issue.line = lines.line_at(issue.offset)
+            issue.column = lines.column_at(issue.offset)
+            issue.end_line = max(issue.line, issue.end_line or issue.line)
+
     # Sort deterministically by line, severity priority, then rule ID
     sev_order = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
-    issues.sort(key=lambda i: (i.line, sev_order[i.severity], i.rule_id))
+    issues.sort(key=lambda i: (i.line, sev_order[i.severity], i.rule_id, i.column or 0))
+
+    suppressions = find_suppressions(doc, {rule.meta.id for rule in ALL_RULES})
+    visible = [i for i in issues if not is_suppressed(i, suppressions)]
+    suppressed_count = len(issues) - len(visible)
+    issues = visible
+    for issue in issues:
+        _map_to_file(issue, doc, lines)
 
     all_sents = doc.sentences
     all_paras = doc.paragraphs
@@ -76,24 +96,19 @@ def lint_document(
     code_files_checked = 0
     if code_inventory and not code_inventory.is_empty:
         code_files_checked = len(code_inventory.files)
-        full_text = " ".join(p.text for p in all_paras)
-        matched_syms = sum(
-            1
-            for sym in code_inventory.symbols
-            if len(sym) >= 4 and re.search(r"\b" + re.escape(sym) + r"\b", full_text)
-        )
+        matched_syms = len(symbols_in_prose(doc, code_inventory))
 
-    score = compute_score(issues, word_count)
-    error_count = sum(1 for i in issues if i.severity is Severity.ERROR)
-    passed = score >= cfg.min_score and (not cfg.fail_on_errors or error_count == 0)
+    warnings = list(doc.warnings)
+    if word_count == 0:
+        warnings.append(f"{doc.path}: no prose found, nothing was checked")
 
-    return LintReport(
+    report = LintReport(
         path=doc.path,
         doc_format=doc.doc_format,
         profile=cfg.profile,
-        score=score,
+        score=0,
         threshold=cfg.min_score,
-        passed=passed,
+        passed=False,
         issues=issues,
         word_count=word_count,
         sentence_count=len(all_sents),
@@ -104,7 +119,56 @@ def lint_document(
         section_stats=sec_stats,
         code_files_checked=code_files_checked,
         code_symbols_matched=matched_syms,
+        warnings=warnings,
+        suppressed_count=suppressed_count,
+        files=doc.files,
     )
+    _grade(report, cfg)
+    return report
+
+
+def _map_to_file(issue: Issue, doc: Document, lines: LineIndex) -> None:
+    """Translate positions in the expanded document to the file each issue came from."""
+    if not doc.line_map:
+        issue.path = doc.path
+        return
+
+    def locate(offset: int) -> tuple[int, int]:
+        line = lines.line_at(offset)
+        file_idx, _, file_offset = doc.line_map[line - 1]
+        return file_idx, file_offset + offset - lines.starts[line - 1]
+
+    file_idx, file_line, _ = doc.line_map[issue.line - 1]
+    source = doc.files[file_idx]
+    if issue.end_line is not None:
+        end_idx, end_line, _ = doc.line_map[min(issue.end_line, len(doc.line_map)) - 1]
+        issue.end_line = end_line if end_idx == file_idx and end_line >= file_line else file_line
+    if issue.offset is not None:
+        _, issue.offset = locate(issue.offset)
+        issue.column = issue.offset - (source.text.rfind("\n", 0, issue.offset) + 1) + 1
+    if issue.fix is not None:
+        start_idx, start = locate(issue.fix.start)
+        end_idx, end = locate(issue.fix.end - 1)
+        issue.fix = Fix(start, end + 1, issue.fix.replacement) if start_idx == end_idx else None
+    issue.path = source.path
+    issue.line = file_line
+
+
+def _grade(report: LintReport, cfg: LintConfig) -> None:
+    report.score = compute_score(report.issues, report.word_count)
+    report.passed = (
+        not report.is_empty
+        and report.score >= cfg.min_score
+        and (not cfg.fail_on_errors or report.error_count == 0)
+    )
+
+
+def filter_report(report: LintReport, keep: Callable[[Issue], bool], config: LintConfig) -> None:
+    """Drop issues that ``keep`` rejects, then grade the report on what remains."""
+    kept = [issue for issue in report.issues if keep(issue)]
+    report.filtered_count += len(report.issues) - len(kept)
+    report.issues = kept
+    _grade(report, config)
 
 
 def lint_text(
@@ -113,9 +177,10 @@ def lint_text(
     doc_format: str | None = None,
     config: LintConfig | None = None,
     code_paths: list[Path] | None = None,
+    code_inventory: CodeInventory | None = None,
 ) -> LintReport:
     doc = parse_document(text, path=path, doc_format=doc_format)
-    inv = extract_code_inventory(code_paths) if code_paths else None
+    inv = extract_code_inventory(code_paths) if code_paths else code_inventory
     return lint_document(doc, config=config, code_inventory=inv)
 
 
@@ -124,7 +189,10 @@ def lint_file(
     doc_format: str | None = None,
     config: LintConfig | None = None,
     code_paths: list[Path] | None = None,
+    code_inventory: CodeInventory | None = None,
+    follow_inputs: bool = True,
 ) -> LintReport:
-    p = Path(file_path)
-    text = p.read_text(encoding="utf-8")
-    return lint_text(text, path=str(p), doc_format=doc_format, config=config, code_paths=code_paths)
+    """Lint a file. LaTeX \\input files are read in place unless ``follow_inputs`` is False."""
+    doc = parse_file(read_source(file_path), doc_format=doc_format, follow_inputs=follow_inputs)
+    inv = extract_code_inventory(code_paths) if code_paths else code_inventory
+    return lint_document(doc, config=config, code_inventory=inv)

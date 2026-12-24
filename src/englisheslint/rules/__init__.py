@@ -14,6 +14,7 @@ from englisheslint.rules.lexical import (
     AcademicRegisterRule,
     AIClicheRule,
     AIOpeningRule,
+    CustomBanlistRule,
     EmptyIntensifierRule,
     InflatedVocabRule,
     WeakHedgeRule,
@@ -44,6 +45,7 @@ from englisheslint.rules.structural import (
 
 ALL_RULES: tuple[BaseRule, ...] = (
     # Lexical & AI Slop
+    CustomBanlistRule(),
     AIClicheRule(),
     AIOpeningRule(),
     WeakHedgeRule(),

@@ -1,4 +1,4 @@
-"""Unit tests covering all 25 EnglishEslint academic rules."""
+"""Unit tests covering all EnglishEslint academic rules."""
 
 from pathlib import Path
 
@@ -12,8 +12,8 @@ def _ids(text: str, fmt: str = "latex", profile: str = "academic-clear", code_pa
     return {i.rule_id for i in report.issues}
 
 
-def test_registry_has_all_28_rules():
-    assert len(ALL_RULES) == 28
+def test_registry_has_all_29_rules():
+    assert len(ALL_RULES) == 29
 
 
 def test_lexical_rules_ai001_to_ai006_and_ac001():
@@ -187,3 +187,22 @@ def test_code_grounding_cg001(tmp_path: Path):
     # Real symbols -> clean CG001
     good_tex = r"\section{Methodology} We call \texttt{adjust\_window()} inside \texttt{RealScheduler}."
     assert "CG001" not in _ids(good_tex, code_paths=[code_file])
+
+
+def test_words_with_a_legitimate_technical_sense_are_not_flagged():
+    for text in (
+        "High leverage raises default risk.",
+        "We compute leverage scores for each row.",
+        "The augmented Lagrangian converges.",
+        "What kind of function do we need?",
+    ):
+        assert not _ids(text), text
+    assert "AI005" in _ids("We leverage the cache.")
+    assert "AC001" in _ids("The system is kind of slow.")
+
+
+def test_bold_labels_are_allowed_in_description_lists_and_numbered_pairs():
+    item = r"\item \textbf{Case A:} The text."
+    for env, count, flagged in (("description", 3, False), ("enumerate", 2, False), ("enumerate", 3, True)):
+        source = rf"\begin{{{env}}}" + "\n" + (item + "\n") * count + rf"\end{{{env}}}"
+        assert ("LX001" in _ids(source)) is flagged, (env, count)

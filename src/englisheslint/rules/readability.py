@@ -46,6 +46,7 @@ class LongSentenceRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=eff_sev,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Very long sentence ({wc} words; max {config.max_sentence_words}).",
@@ -59,6 +60,7 @@ class LongSentenceRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Long sentence ({wc} words; target <= {config.max_sentence_words}).",
@@ -90,7 +92,7 @@ class LowBurstinessRule(BaseRule):
     ) -> list[Issue]:
         issues: list[Issue] = []
         for sec in doc.sections:
-            prose_sents = [s for s in sec.sentences if not s.is_list_item and s.word_count >= 3]
+            prose_sents = [s for s in sec.sentences if s.kind == "prose" and s.word_count >= 3]
             if len(prose_sents) < 5:
                 continue
             mean, std = sentence_length_stats(prose_sents)
@@ -141,7 +143,7 @@ class WallOfTextRule(BaseRule):
             if sec.kind == "abstract":
                 continue
             for para in sec.paragraphs:
-                if para.is_list_item:
+                if para.kind != "prose":
                     continue
                 if para.word_count > config.max_paragraph_words or len(para.sentences) > config.max_paragraph_sentences:
                     issues.append(
@@ -149,6 +151,7 @@ class WallOfTextRule(BaseRule):
                             rule_id=self.meta.id,
                             severity=severity,
                             line=para.line,
+                            offset=para.start,
                             end_line=para.end_line,
                             section=sec.title,
                             message=(
@@ -183,7 +186,7 @@ class ReadabilityCeilingRule(BaseRule):
     ) -> list[Issue]:
         issues: list[Issue] = []
         for sec in doc.sections:
-            prose_sents = [s for s in sec.sentences if not s.is_list_item]
+            prose_sents = [s for s in sec.sentences if s.kind == "prose"]
             wc = sum(s.word_count for s in prose_sents)
             if wc < 35 or len(prose_sents) < 3:
                 continue
@@ -238,6 +241,7 @@ class ClauseOverloadRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Heavy clause nesting ({commas} commas, {subords} subordinators in {s.word_count} words).",
@@ -276,6 +280,7 @@ class SemicolonChainingRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Semicolon chaining ({semicolons} semicolon(s) in a {s.word_count}-word sentence).",
@@ -330,6 +335,7 @@ class ParentheticalOverloadRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message="Nested parentheses detected inside a single sentence.",
@@ -343,6 +349,7 @@ class ParentheticalOverloadRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Long parenthetical aside ({longest_words} words inside parentheses).",
@@ -356,6 +363,7 @@ class ParentheticalOverloadRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Stacked parentheticals ({len(groups)} parenthetical blocks in one sentence).",
@@ -394,6 +402,7 @@ class StatDumpingRule(BaseRule):
                         rule_id=self.meta.id,
                         severity=severity,
                         line=s.line,
+                        offset=s.start,
                         end_line=s.end_line,
                         section=s.section,
                         message=f"Table-in-a-sentence: {len(nums)} numeric values packed into one sentence.",

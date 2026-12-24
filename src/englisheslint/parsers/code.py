@@ -110,7 +110,7 @@ def extract_code_inventory(paths: list[Path]) -> CodeInventory:
             collected_files.append(p)
         elif p.is_dir():
             for child in sorted(p.rglob("*")):
-                if any(part in _IGNORE_DIRS for part in child.parts):
+                if any(part in _IGNORE_DIRS for part in child.relative_to(p).parts):
                     continue
                 if child.is_file() and child.suffix in _SUPPORTED_EXTS:
                     collected_files.append(child)

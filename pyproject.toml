@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "englisheslint"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Deterministic linter for clear, human-readable academic English in LaTeX, Markdown, and technical reports."
 readme = "README.md"
 license = {text = "MIT"}
@@ -32,13 +32,14 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Text Processing :: Markup :: LaTeX",
     "Topic :: Software Development :: Quality Assurance",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]
 englisheslint = "englisheslint.cli:main"
@@ -48,6 +49,10 @@ eeslint = "englisheslint.cli:main"
 Homepage = "https://github.com/medeirosdev/EnglishEslint"
 Repository = "https://github.com/medeirosdev/EnglishEslint"
 Issues = "https://github.com/medeirosdev/EnglishEslint/issues"
+Changelog = "https://github.com/medeirosdev/EnglishEslint/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = {attr = "englisheslint.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -55,3 +60,11 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B905"]
