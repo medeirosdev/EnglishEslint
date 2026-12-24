@@ -1,108 +1,156 @@
-# EnglishEslint
+<p align="center">
+  <img src="assets/logo.svg" alt="EnglishEslint Logo" width="132" height="132" />
+</p>
 
-**A deterministic linter for clear, human-readable academic English in LaTeX, Markdown, and technical reports.**
+<h1 align="center">EnglishEslint</h1>
 
-AI assistants often produce academic English that sounds synthetic and exhausting to read: generic warm-up openings (*"In today's rapidly evolving landscape..."*), cliché vocabulary (*delve, tapestry, pivotal, leverage*), bloated nominalizations (*"conduct an evaluation of"*), monotonous sentence rhythm, and endless `\item \textbf{Label:}` bullet lists.
+<p align="center">
+  <strong>ESLint for human-readable academic English — built for LaTeX, Markdown, research papers, and CLI coding agents.</strong>
+</p>
 
-Asking an LLM to "write like a human" rarely works because prompts are soft guidance. **EnglishEslint** turns clear academic writing into a hard quality gate with exact `file:line` diagnostics, a 0–100 score, and non-zero exit codes — so **Claude CLI**, **Antigravity CLI**, and human authors can verify and fix prose just like code.
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/dependencies-zero-10B981?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/rules-28%20deterministic-6366F1?style=flat-square" alt="28 Rules" />
+  <img src="https://img.shields.io/badge/formats-LaTeX%20%7C%20Markdown%20%7C%20Code-0EA5E9?style=flat-square" alt="Formats" />
+  <img src="https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square" alt="MIT License" />
+</p>
 
-## Features
+---
 
-- **LaTeX-aware parser:** Strips math (`$...$`, `equation`, `align`), `\cite{}`, `\ref{}`, tables, figures, and code blocks while preserving exact `.tex` line numbers. Also supports Markdown and plain text.
-- **28 deterministic academic rules** across 6 categories:
-  - **Lexical (`AI001`–`AI006`, `AC001`):** AI clichés, generic throat-clearing openings, weak hedges, zombie nouns, inflated C2 words, promotional hype, and formal academic register.
-  - **Structural (`ST001`–`ST006`):** Formulaic contrasts (*"It is not just X, it is Y"*), empty rule-of-three adjective padding, em-dash overuse, mechanical transition stacking, passive voice clusters, and robotic conclusions.
-  - **Readability & Rhythm (`RD001`–`RD008`):** Long sentences, monotonous sentence length (low burstiness), paragraph walls of text, Flesch-Kincaid Grade ceiling, clause overload, semicolon chaining, parenthetical overload, and stat-dumping ("table-in-a-sentence").
-  - **LaTeX Hygiene (`LX001`–`LX004`):** AI bold-lead bullet syndrome (`\item \textbf{Label:}`), bullet-dominated prose, vague literature claims without `\cite{}`, straight quotes, and leaked Markdown `**bold**`.
-  - **Section Discipline (`SC001`–`SC002`):** Abstract length and citation rules, plus Abstract–Conclusion echo detection.
-  - **Code Grounding (`CG001`):** Pass `--code ./src` to detect hallucinated function/class names in `\texttt{...}` and verify that Methodology sections reference real code.
-- **Built-in Academic Profiles:** `academic-clear` (default), `academic-simple`, and `report-tech`.
-- **Native CLI Agent Integration (`englisheslint init`):** Scaffolds `.englisheslint.yml`, `CLAUDE.md`, `AGENTS.md`, skills for Claude CLI and Antigravity CLI, and an optional Claude Code `PostToolUse` hook.
-- **Academic Blueprints (`englisheslint blueprint`):** Ready-to-use writing guides and LaTeX starter templates (`imrad`, `ieee`, `lab-report`, `literature-review`, `thesis-chapter`).
-- **Zero runtime dependencies:** Pure Python 3.10+ standard library.
+## Why EnglishEslint?
+
+LLMs write academic English in two exhausting ways:
+1. **Synthetic AI slop:** *"In today's rapidly evolving landscape, this study delves into the intricate interplay..."*, bloated nominalizations (*"conduct an evaluation of"*), and endless `\item \textbf{Label:}` bullet lists.
+2. **Hyper-compressed walls of prose:** 65-word sentences glued together with semicolons, nested parentheses, and 10 statistics stuffed into one breath.
+
+Telling Claude or Gemini *"write like a human"* rarely sticks because prompts are soft suggestions. **EnglishEslint** turns clear academic writing into a **deterministic build check** with exact `file:line` diagnostics, a `0–100` score, and non-zero exit codes — so **Claude CLI**, **Antigravity CLI**, and human authors iterate until the prose is genuinely clear.
+
+### Before vs. After (Bundled Examples)
+
+| Document | Result | Score | What Happened |
+| --- | :---: | :---: | --- |
+| [`examples/ai_slop_paper.tex`](examples/ai_slop_paper.tex) | **FAIL** | **0 / 100** | Caught AI clichés (`AI001`), generic openings (`AI002`), bold-lead bullets (`LX001`), ungrounded claims (`LX003`), and hallucinated `\texttt{hyper\_quantum\_sync()}` (`CG001`). |
+| [`examples/human_academic_paper.tex`](examples/human_academic_paper.tex) | **PASS** | **98 / 100** | 0 errors, varied natural rhythm, concrete numbers, and 4 real symbols verified against [`examples/sample_code/optimizer.py`](examples/sample_code/optimizer.py). |
+
+---
+
+## Key Features
+
+- **LaTeX-Aware Parser:** Cleanly strips preambles, `%` comments, math (`$...$`, `equation`, `align`), `\cite{}`, `\ref{}`, tables, figures, code blocks, `\iflong...\else...\fi` conditionals, and data macros (`\N{key}`) while preserving **exact `.tex` line numbers**.
+- **28 Deterministic Academic Rules:** Catches both classic LLM clichés and dense, unreadable academic prose (semicolon chaining, parenthetical overload, stat-dumping).
+- **Code-to-Paper Grounding (`--code`):** Cross-checks `\texttt{...}` / `` `...` `` symbols against your real Python, JS/TS, C/C++, Java, Rust, or Go codebase to catch hallucinated function names.
+- **Native CLI Agent Workflow (`englisheslint init`):** Scaffolds `.englisheslint.yml`, `CLAUDE.md`, `AGENTS.md`, skills for **Claude CLI** & **Antigravity CLI**, plus an optional Claude Code `PostToolUse` hook.
+- **Academic Blueprints (`englisheslint blueprint`):** Human-first article guides and starter LaTeX templates (`imrad`, `ieee`, `lab-report`, `literature-review`, `thesis-chapter`).
+- **Zero Runtime Dependencies:** Pure Python 3.10+ standard library.
+
+---
 
 ## Installation
 
 ```bash
-# Editable install from source
-pip install -e .
+git clone https://github.com/medeirosdev/EnglishEslint.git
+cd EnglishEslint
 
-# Or with uv
-uv pip install -e .
+# Install globally with uv (recommended)
+uv tool install --editable .
+
+# Or with pip
+pip install -e .
 ```
 
-After installation, both `englisheslint` and the short alias `eeslint` are available on your `PATH`.
+Both `englisheslint` and the short alias `eeslint` will be available in your terminal.
+
+---
 
 ## Quick Start
 
-### 1. Lint a LaTeX paper or report
+### 1. Lint a LaTeX paper or university report
 
 ```bash
 englisheslint check paper.tex
 ```
 
-Include source code cross-checking and per-section readability stats:
+Add `--code` to verify code references and `--sections` for per-section readability metrics:
 
 ```bash
 englisheslint check paper.tex --code ./src --sections
 ```
 
-Compare the bundled examples:
+Try the bundled examples right away:
 
 ```bash
 englisheslint check examples/ai_slop_paper.tex --code examples/sample_code
-englisheslint check examples/human_academic_paper.tex --code examples/sample_code
+englisheslint check examples/human_academic_paper.tex --code examples/sample_code --sections
 ```
 
-### 2. Integrate with Claude CLI and Antigravity CLI
+### 2. Wire into Claude CLI & Antigravity CLI
 
-Run `init` inside your paper or thesis repository:
+Inside any paper, thesis, or university report repository:
 
 ```bash
 englisheslint init --profile academic-clear --claude-hook
 ```
 
-This generates:
-- `.englisheslint.yml` — project configuration and custom banlist.
-- `CLAUDE.md` and `AGENTS.md` — the 10 Laws of Clear Academic Writing plus the mandatory `englisheslint check --format agent` loop.
-- `.claude/skills/englisheslint/SKILL.md` and `.agents/skills/englisheslint/SKILL.md` — dedicated agent skills.
-- `.claude/settings.json` (with `--claude-hook`) — runs `englisheslint check` automatically whenever Claude edits a `.tex` file.
+This scaffolds:
 
-### 3. Agent-friendly output format
+| File | Purpose |
+| --- | --- |
+| `.englisheslint.yml` | Profile, score threshold, rule overrides, custom banlist |
+| `CLAUDE.md` & `AGENTS.md` | The 10 Laws of Clear Academic Writing + mandatory lint loop |
+| `.claude/skills/englisheslint/SKILL.md` | Dedicated writing skill for Claude CLI |
+| `.agents/skills/englisheslint/SKILL.md` | Dedicated writing skill for Antigravity CLI |
+| `.claude/settings.json` *(with `--claude-hook`)* | Auto-runs `englisheslint check` on every `.tex` edit |
+
+### 3. Agent-Friendly Output (`--format agent`)
 
 ```bash
-englisheslint check paper.tex --format agent
+englisheslint check examples/ai_slop_paper.tex --code examples/sample_code --format agent
 ```
 
 ```text
-RESULT: FAIL | FILE: paper.tex | SCORE: 32/100 (min 85) | PROFILE: academic-clear
-METRICS: words=312 sentences=18 avg_len=17.3 rhythm_std=6.4 fk_grade=15.8 errors=9 warnings=16 info=1
+RESULT: FAIL | FILE: examples/ai_slop_paper.tex | SCORE: 0/100 (min 85) | PROFILE: academic-clear
+METRICS: words=345 sentences=21 avg_len=16.4 rhythm_std=7.5 fk_grade=15.0 errors=22 warnings=33 info=3
 ISSUES:
-- paper.tex:12 [ERROR] [AI002] (Abstract) Generic AI opening: "In today's rapidly evolving digital landscape" | FIX: Delete throat-clearing opener and start directly with the research problem.
-- paper.tex:12 [ERROR] [AI001] (Abstract) AI cliché: "delves into" | FIX: Prefer: examines or analyzes
-- paper.tex:25 [ERROR] [LX001] (Introduction) AI bold-lead bullet pattern (3/3 items in itemize start with bold labels). | FIX: Convert this bullet list into cohesive academic prose.
+- examples/ai_slop_paper.tex:12 [ERROR] [AI001] (Abstract) AI cliché: "delves into" | FIX: Prefer: examines or analyzes
+- examples/ai_slop_paper.tex:12 [ERROR] [ST001] (Abstract) Formulaic AI contrast structure detected. | FIX: Overused AI 'Not only... (but) also...' framing. Rewrite as a direct statement or two short sentences.
+- examples/ai_slop_paper.tex:21 [ERROR] [LX001] (Introduction) AI bold-lead bullet pattern (3/3 items in itemize start with bold labels). | FIX: Convert this bullet list into cohesive academic prose.
+- examples/ai_slop_paper.tex:23 [WARNING] [CG001] (Introduction) Code symbol "hyper_quantum_sync()" not found in provided --code files. | FIX: Verify the identifier name against your source code or add it to ignore_terms if external.
 NEXT_ACTION: Fix all ERROR issues first, then reduce WARNINGs until SCORE >= 85 and errors=0. Re-run `englisheslint check` to verify.
 ```
 
-## CLI Reference
+---
 
-| Command | Description |
-| --- | --- |
-| `englisheslint check <paths...>` | Lint `.tex`, `.md`, or `.txt` files or directories (`--profile`, `--code`, `--format text\|agent\|json\|github`, `--sections`, `--stdin`) |
-| `englisheslint init` | Scaffold config, `CLAUDE.md`, `AGENTS.md`, agent skills, and optional `--claude-hook` |
-| `englisheslint rules` | List all 28 rules (filter with `--category` or inspect one with `--id AI001`) |
-| `englisheslint blueprint [name]` | Print writing guide or starter LaTeX skeleton (`--latex`, `-o main.tex`) |
-| `englisheslint profiles` | Display built-in academic profiles and their thresholds |
+## The 28 Rules
 
-## Profiles
+| Category | Rule IDs | What They Catch |
+| --- | --- | --- |
+| **Lexical & AI Slop** | `AI001`–`AI006`, `AC001` | AI clichés (*delve, tapestry, leverage*), generic warm-up openings, weak hedges (*"It is worth noting that"*), zombie nouns (*"conduct an evaluation of"*), inflated C2 words (*utilize, elucidate*), marketing hype, informal contractions. |
+| **Structural Patterns** | `ST001`–`ST006` | Formulaic contrasts (*"It is not just X, it is Y"*), empty rule-of-three buzzword lists, em-dash overuse, stacked transitions (*Furthermore / Moreover*), passive voice clusters, robotic AI conclusions. |
+| **Readability & Rhythm** | `RD001`–`RD008` | Long sentences, monotonous sentence rhythm (low burstiness), paragraph walls of text, Flesch-Kincaid Grade ceiling, clause nesting, **semicolon chaining**, **parenthetical overload**, **stat-dumping** ("table-in-a-sentence"). |
+| **LaTeX Hygiene** | `LX001`–`LX004` | `\item \textbf{Label:}` AI bullet syndrome, bullet-dominated prose, vague literature claims without `\cite{}`, straight quotes and leaked Markdown `**bold**` in `.tex`. |
+| **Section Discipline** | `SC001`–`SC002` | Abstract word limits and no-citation rule; Abstract–Conclusion echo detection. |
+| **Code Grounding** | `CG001` | Hallucinated function/class names in `\texttt{...}` and ungrounded Methodology sections when `--code` is provided. |
+
+Inspect any rule from the terminal:
+
+```bash
+englisheslint rules
+englisheslint rules --category readability
+englisheslint rules --id RD008
+```
+
+---
+
+## Profiles & Configuration
 
 | Profile | Best For | Target Sentence Len | Max FK Grade | Contractions |
-| --- | --- | --- | --- | --- |
-| `academic-clear` | Journal papers, IEEE/ACM, theses | <= 28 words | 15.5 | Forbidden |
-| `academic-simple` | University essays, accessible ESL academic prose | <= 22 words | 12.5 | Forbidden |
-| `report-tech` | Lab reports, engineering & code documentation | <= 26 words | 14.5 | Allowed |
+| --- | --- | :---: | :---: | :---: |
+| `academic-clear` *(default)* | Journal papers, IEEE/ACM, theses | `<= 28 words` | `15.5` | Forbidden |
+| `academic-simple` | University essays, accessible ESL academic prose | `<= 22 words` | `12.5` | Forbidden |
+| `report-tech` | Lab reports, engineering & code documentation | `<= 26 words` | `14.5` | Allowed |
 
-## Configuration (`.englisheslint.yml`)
+Customize per repository with `.englisheslint.yml`:
 
 ```yaml
 profile: academic-clear
@@ -121,12 +169,33 @@ ignore_terms:
   - mitigate
 ```
 
-## Running Tests
+---
+
+## CLI Reference
 
 ```bash
-pytest
+englisheslint check <paths...> [--profile P] [--code SRC] [--format text|agent|json|github] [--sections] [--stdin]
+englisheslint init [--dir .] [--profile P] [--claude-hook] [--force]
+englisheslint rules [--category CAT] [--id RULE_ID]
+englisheslint blueprint [imrad|ieee|lab-report|literature-review|thesis-chapter] [--latex] [-o FILE]
+englisheslint profiles
+```
+
+### GitHub Actions CI
+
+```yaml
+- name: Lint paper prose
+  run: englisheslint check paper/main.tex --code src/ --format github
+```
+
+---
+
+## Development
+
+```bash
+pytest -v
 ```
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License — see [LICENSE](LICENSE).

@@ -45,9 +45,9 @@ englisheslint = "englisheslint.cli:main"
 eeslint = "englisheslint.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Medeiros/EnglishEslint"
-Repository = "https://github.com/Medeiros/EnglishEslint"
-Issues = "https://github.com/Medeiros/EnglishEslint/issues"
+Homepage = "https://github.com/medeirosdev/EnglishEslint"
+Repository = "https://github.com/medeirosdev/EnglishEslint"
+Issues = "https://github.com/medeirosdev/EnglishEslint/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

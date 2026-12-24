@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="EnglishEslint Logo">
+  <!-- Rounded square badge -->
+  <rect x="10" y="10" width="220" height="220" rx="48" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+
+  <!-- Subtle diagonal slate accent behind the monogram -->
+  <path d="M 64 198 L 176 42" stroke="#1E293B" stroke-width="34" stroke-linecap="round"/>
+
+  <!-- Diagonal stepped EE monogram -->
+  <g transform="translate(120, 120) skewX(-12) rotate(-7) translate(-120, -120)">
+    <!-- Subtle depth shadows -->
+    <path d="M 52 58 H 112 V 76 H 70 V 97 H 102 V 115 H 70 V 136 H 112 V 154 H 52 Z" fill="#020617"/>
+    <path d="M 128 94 H 188 V 112 H 146 V 133 H 178 V 151 H 146 V 172 H 188 V 190 H 128 Z" fill="#020617"/>
+
+    <!-- First E (upper-left, crisp white) -->
+    <path d="M 48 54 H 108 V 72 H 66 V 93 H 98 V 111 H 66 V 132 H 108 V 150 H 48 Z" fill="#F8FAFC"/>
+
+    <!-- Second E (lower-right, vibrant teal-emerald) -->
+    <path d="M 124 90 H 184 V 108 H 142 V 129 H 174 V 147 H 142 V 168 H 184 V 186 H 124 Z" fill="#2DD4BF"/>
+  </g>
+</svg>
