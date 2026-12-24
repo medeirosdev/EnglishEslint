@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "englisheslint"
+version = "0.1.0"
+description = "Deterministic linter for clear, human-readable academic English in LaTeX, Markdown, and technical reports."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Medeiros"}
+]
+keywords = [
+    "linter",
+    "academic-writing",
+    "latex",
+    "plain-english",
+    "writing-tools",
+    "readability",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+englisheslint = "englisheslint.cli:main"
+eeslint = "englisheslint.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Medeiros/EnglishEslint"
+Repository = "https://github.com/Medeiros/EnglishEslint"
+Issues = "https://github.com/Medeiros/EnglishEslint/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

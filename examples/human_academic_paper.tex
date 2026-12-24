@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+
+\title{Latency-Guided Batch Sizing for Bursty Inference Workloads}
+\author{Example Author}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Static batch sizes force inference servers to choose between high throughput and low tail latency. Under bursty arrival rates, fixed batches either stall waiting for requests or overload worker queues. We present a latency-guided scheduler that adjusts batch sizes online using observed processing time and bounded exponential backoff. Across three production-like traffic traces, the scheduler reduces p99 latency by 31\% while keeping throughput within 4\% of an offline oracle. Memory usage stays flat through time-bounded cache pruning. These gains require no workload forecasting and add less than 0.2 ms of scheduling overhead per batch.
+\end{abstract}
+
+\section{Introduction}
+Inference servers often process requests in fixed batches to keep GPU utilization high. That design works when arrival rates stay steady. Under bursty traffic, however, fixed batches create sharp tail-latency spikes \cite{smith2023}. Waiting for a full batch delays sparse requests, while oversized batches saturate worker queues.
+
+Prior dynamic schedulers rely on traffic predictors or offline profiling \cite{lee2022dynamic}. Both assumptions fail when client behavior shifts without warning. A practical scheduler should react directly to measured latency instead of predicting future load.
+
+We address this gap with a lightweight feedback controller. Our controller shrinks the batch quickly when latency crosses a target bound and grows it gradually during quiet intervals. We pair this policy with bounded retry backoff and time-based cache eviction.
+
+\section{Methodology}
+The core controller lives in \texttt{AdaptiveBatchScheduler}. After each completed batch, \texttt{update\_batch\_size()} compares the observed latency against a fixed target of 25 ms. When latency exceeds the target, the controller halves the batch size down to a floor of 4 requests. When latency drops below 70\% of the target, it increases the batch by 4 requests up to 64.
+
+\begin{equation}
+b_{t+1} = \max\left(b_{\min}, \lfloor b_t / 2 \rfloor\right)
+\end{equation}
+
+Retry storms can still overload a recovering node. To dampen retries, workers wait using \texttt{compute\_backoff\_delay()}, which doubles the delay from 10 ms up to a 400 ms cap. Meanwhile, \texttt{prune\_stale\_entries()} removes cached items older than the time-to-live window so memory remains bounded during traffic spikes.
+
+We evaluated this design against two baselines on three 24-hour traces: a fixed batch of 16 requests and a queue-depth threshold policy \cite{patel2021queue}. Each run measured median latency, p99 latency, and sustained requests per second on a single server node.
+
+\section{Results}
+Table~1 compares all three policies across steady and bursty intervals. On the bursty trace, \texttt{AdaptiveBatchScheduler} cut p99 latency from 94 ms to 65 ms. Median latency rose by only 1.8 ms compared with the fixed-16 baseline.
+
+During steady load, the controller converged to batches of 28 to 32 requests within five seconds. Throughput reached 96\% of the best static configuration tuned offline for that trace. Cache pruning kept heap usage below 180 MB across all runs.
+
+\section{Conclusion}
+Reacting directly to batch latency removes the need for brittle traffic forecasts while protecting tail latency. Halving on overload and growing additively handles sudden spikes with minimal code complexity. Two limits remain: our prototype assumes homogeneous request sizes and runs on a single node. Future work will extend \texttt{AdaptiveBatchScheduler} to variable token lengths and multi-node routing.
+\end{document}
