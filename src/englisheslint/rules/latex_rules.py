@@ -16,9 +16,10 @@ _LEAKED_MD_BOLD_RE = re.compile(r"\*\*[^*\n]{2,}\*\*")
 class BoldLeadListRule(BaseRule):
     meta = RuleMeta(
         id="LX001",
+        ai_pattern=True,
         name="ai-bold-lead-bullets",
         category="latex",
-        default_severity=Severity.ERROR,
+        default_severity=Severity.WARNING,
         description="Flags LLM-style bullet lists where items follow '\\item \\textbf{Label:} Explanation'.",
         why="Turning arguments into bold-prefixed bullet lists is one of the most recognizable AI patterns in academic papers.",
         example_bad="\\item \\textbf{Efficiency:} The system runs fast. \\item \\textbf{Scalability:} It scales well.",

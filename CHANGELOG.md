@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0
+
+### Changed
+
+- Two scores replace the single one: *AI patterns* and *Clarity*, each with its own minimum. `min_score` still works and sets both.
+- Agent output shows `AI_PATTERNS:` and `CLARITY:` instead of `SCORE:`. JSON adds `scores` and drops `threshold`.
+- Scores depend on the density of issues. Long papers used to score lower for the same quality.
+- `academic-clear` uses limits measured on human papers, and long sentences are never errors in it. The previous limits are now the `academic-strict` profile.
+- `LX001` (bold-lead bullets) is a warning by default. It ignores numbered pairs and description lists.
+- Phrases that humans use as often as AI, such as "bridge the gap" and "cutting-edge", moved from `AI001` to `AI005`.
+- `RD002` (uniform rhythm) counts toward the AI-pattern score.
+
+### Added
+
+- `AI007`: stock phrases that AI overuses, reported only when several occur close together.
+- `LX005` undefined references, `LX006` uncited figures and tables, `LX007` citation keys missing from the bibliography, and `AC002` unexplained acronyms.
+- `--format html` for a shareable report, and `-o` to write any format to a file.
+- `--min-ai-score` and `--min-clarity-score`.
+- Detection benchmarks on the RAID dataset and on local models.
+
 ## 0.2.0
 
 ### Fixed

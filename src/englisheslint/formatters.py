@@ -34,6 +34,11 @@ def _hidden_note(report: LintReport) -> str:
     return ", ".join(parts)
 
 
+def _score(score: int, threshold: int, color: bool) -> str:
+    code = _Ansi.GREEN if score >= threshold else _Ansi.RED
+    return _c(f"{score}/100", _Ansi.BOLD + code, color) + f" (min {threshold})"
+
+
 def format_terminal(
     reports: list[LintReport],
     show_sections: bool = False,
@@ -49,8 +54,8 @@ def format_terminal(
         badge = _c(f"[{status_raw}]", _Ansi.BOLD + status_col, color)
         header = (
             f"{badge} {_c(r.path, _Ansi.BOLD, color)} "
-            f"— Score: {_c(f'{r.score}/100', _Ansi.BOLD + status_col, color)} "
-            f"(target >= {r.threshold}, profile: {r.profile})"
+            f"— AI patterns: {_score(r.ai_score, r.ai_threshold, color)}, "
+            f"Clarity: {_score(r.clarity_score, r.clarity_threshold, color)} (profile: {r.profile})"
         )
         lines.append(header)
 
@@ -115,7 +120,10 @@ def format_agent(reports: list[LintReport]) -> str:
     for r in reports:
         status = "PASS" if r.passed else "FAIL"
         lines = [
-            f"RESULT: {status} | FILE: {r.path} | SCORE: {r.score}/100 (min {r.threshold}) | PROFILE: {r.profile}",
+            (
+                f"RESULT: {status} | FILE: {r.path} | AI_PATTERNS: {r.ai_score}/100 (min {r.ai_threshold}) | "
+                f"CLARITY: {r.clarity_score}/100 (min {r.clarity_threshold}) | PROFILE: {r.profile}"
+            ),
             (
                 f"METRICS: words={r.word_count} sentences={r.sentence_count} "
                 f"avg_len={r.avg_sentence_length:.1f} rhythm_std={r.sentence_length_std:.1f} "
@@ -140,8 +148,8 @@ def format_agent(reports: list[LintReport]) -> str:
             lines.append("NEXT_ACTION: No prose was found. Check the path, or force the parser with --doc-format.")
         elif not r.passed:
             lines.append(
-                "NEXT_ACTION: Fix all ERROR issues first, then reduce WARNINGs until SCORE >= "
-                f"{r.threshold} and errors=0. Re-run `englisheslint check` to verify."
+                f"NEXT_ACTION: Fix all ERROR issues first, then reduce WARNINGs until AI_PATTERNS >= {r.ai_threshold}, "
+                f"CLARITY >= {r.clarity_threshold}, and errors=0. Re-run `englisheslint check` to verify."
             )
         blocks.append("\n".join(lines))
     return "\n---\n".join(blocks)
@@ -188,6 +196,9 @@ def format_github(reports: list[LintReport]) -> str:
             lines.append(f"::{level} {where}::{_gh_data(msg)}")
         lines.extend(f"::warning::{_gh_data(warning)}" for warning in r.warnings)
         if not r.passed and not r.error_count:
-            summary = f"EnglishEslint score {r.score}/100 is below the minimum of {r.threshold}"
+            summary = (
+                f"EnglishEslint scores are below the minimum: AI patterns {r.ai_score}/{r.ai_threshold}, "
+                f"clarity {r.clarity_score}/{r.clarity_threshold}"
+            )
             lines.append(f"::error file={_gh_property(r.path)}::{_gh_data(summary)}")
     return "\n".join(lines)

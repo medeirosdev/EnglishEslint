@@ -14,19 +14,12 @@ AI_CLICHES: dict[str, str] = {
     "rapidly evolving": "changing or growing (be specific)",
     "fast-paced world": "delete; state the concrete domain problem",
     "pivotal role": "key role or central role",
-    "crucial role": "important role (or show the exact effect)",
     "underscores the importance": "shows the importance",
     "underscore the importance": "show the importance",
     "underscores the need": "shows the need",
     "serves as a testament": "shows or confirms",
     "stands as a testament": "shows or confirms",
     "a testament to": "evidence of",
-    "shed light on": "clarify or explain",
-    "sheds light on": "clarifies or explains",
-    "shedding light on": "clarifying or explaining",
-    "pave the way for": "enable or lead to",
-    "paves the way for": "enables or leads to",
-    "paving the way for": "enabling or leading to",
     "harness the potential": "use or apply",
     "harnessing the potential": "using or applying",
     "harness the power": "use",
@@ -52,19 +45,12 @@ AI_CLICHES: dict[str, str] = {
     "multifaceted": "multi-part or varied (name the specific parts)",
     "myriad of": "many or several",
     "a myriad of": "many",
-    "plethora of": "many",
-    "a plethora of": "many",
     "navigate the complexities": "handle the challenges",
     "navigating the complexities": "handling the challenges",
     "navigate the landscape": "work in this area",
-    "cutting-edge": "recent or state-of-the-art (name the baseline)",
-    "ever-growing": "growing",
-    "ever-increasing": "increasing",
     "cornerstone of": "foundation of or central part of",
     "linchpin of": "key part of",
     "at the forefront of": "leading in",
-    "bridge the gap": "connect or address the mismatch",
-    "bridging the gap": "connecting or addressing the mismatch",
     "poised to": "likely to or expected to",
     "burgeoning": "growing",
     "nuanced understanding": "detailed understanding",
@@ -81,6 +67,46 @@ AI_CLICHES: dict[str, str] = {
     "underscores": "emphasizes or shows",
     "underscoring": "emphasizing or showing",
 }
+
+# AI007: Phrases that AI abstracts use several times more often than human abstracts on the same titles.
+# Each one is normal on its own, so the rule reports them only when several occur close together.
+OVERUSED_BY_AI: list[tuple[str, str, str]] = [
+    ("implications", r"(?:important|significant|practical|broad|profound) implications", "state the implication itself"),
+    ("valuable", r"valuable (?:insight|tool|resource|contribution)s?", "name what the reader learns"),
+    (
+        "insights into",
+        r"(?:provid\w+|offer\w*|new|valuable|important|gain\w*) insights? into",
+        "say what the results show",
+    ),
+    ("contributes to", r"contributes? to the (?:field|understanding|development|growing|literature|ongoing)", "delete"),
+    ("overall", r"^overall,", "delete the signpost"),
+    ("additionally", r"^additionally,", "delete it, or use 'also'"),
+    ("accuracy and efficiency", r"(?:in terms of (?:both )?accuracy and|accuracy and efficiency)", "report the numbers"),
+    ("findings", r"(?:our|these|the) findings", "name the finding"),
+    (
+        "novel approach",
+        r"(?:a|our) novel (?:approach|framework|method) (?:to|for|that|called|based)",
+        "say what the method does; readers judge novelty",
+    ),
+    ("future research", r"future (?:research|studies)(?: directions?)?", "name the open question"),
+    ("the field of", r"(?:in|to) the field of", "in"),
+    ("shed light on", r"shed(?:s|ding)? (?:new )?light on", "explain or show"),
+    ("comprehensive", r"(?:a|our) comprehensive", "state the scope, such as the number of cases"),
+    (
+        "demonstrate the effectiveness",
+        r"demonstrat\w+ the (?:effectiveness|efficacy|potential|superiority)",
+        "report the measured effect",
+    ),
+    ("pave the way", r"pav(?:e|es|ing) the way", "enable, or name the next step"),
+    ("leverages", r"leverages|leveraging", "uses"),
+    ("utilizes", r"utilizes|utilizing", "uses"),
+    ("promising", r"a promising (?:approach|solution|avenue|direction|tool|method)", "give the evidence"),
+    ("address challenges", r"(?:address(?:es|ing)?|tackle|overcome) (?:the|these|this) challenges?", "name the problem"),
+    ("wide range of", r"(?:a )?wide range of", "list the cases or give their number"),
+    ("enhance", r"enhanc(?:e|es|ing)", "improve, or give the measured change"),
+    ("potential to", r"(?:has|have|holds?) the potential to", "can, or may"),
+    ("making it", r"making (?:it|them) (?:an? |well[- ]suited|suitable|ideal|particularly)", "start a new sentence"),
+]
 
 # AI002: Generic throat-clearing openings (checked at start of paragraphs/sections)
 AI_OPENINGS: list[tuple[str, str]] = [
@@ -205,6 +231,15 @@ ZOMBIE_NOUNS: dict[str, str] = {
 
 # AI005: Inflated C2 / pompous words -> clear, natural academic English
 INFLATED_WORDS: dict[str, str] = {
+    # As common in human abstracts as in AI ones (benchmarks/RESULTS.md), so not an AI001 error
+    "crucial role": "important role (or show the exact effect)",
+    "cutting-edge": "recent or state-of-the-art (name the baseline)",
+    "bridge the gap": "connect or address the mismatch",
+    "bridging the gap": "connecting or addressing the mismatch",
+    "plethora of": "many",
+    "a plethora of": "many",
+    "ever-increasing": "increasing",
+    "ever-growing": "growing",
     # Common in human papers too, so a warning here rather than an AI001 error
     "leverage": "use or apply",
     "leverages": "uses or applies",

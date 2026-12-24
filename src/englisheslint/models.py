@@ -32,6 +32,7 @@ class RuleMeta:
     why: str
     example_bad: str = ""
     example_good: str = ""
+    ai_pattern: bool = False  # counts toward the AI-pattern score instead of the clarity score
 
 
 @dataclass
@@ -57,11 +58,14 @@ class Issue:
     offset: int | None = None  # position of the issue in Document.raw_text
     match: str = ""  # exact text that triggered a lexical rule
     fix: Fix | None = None
+    group: str = "clarity"  # "ai" or "clarity": the score this issue counts toward
+    doc_offset: int | None = None  # like offset, but in Document.raw_text after \\input expansion
     path: str = ""  # differs from the report path when the issue is in an \\input file
 
     def to_dict(self) -> dict:
         return {
             "rule_id": self.rule_id,
+            "group": self.group,
             "path": self.path,
             "fixable": self.fix is not None,
             "severity": self.severity.value,
@@ -178,6 +182,26 @@ class CodeInventory:
 
 
 @dataclass
+class FloatEnv:
+    env: str
+    offset: int
+    labels: list[str]
+
+
+@dataclass
+class LatexReferences:
+    """Cross-reference data of a complete LaTeX document. Offsets refer to Document.raw_text."""
+
+    labels: dict[str, int] = field(default_factory=dict)
+    references: list[tuple[str, int]] = field(default_factory=list)
+    floats: list[FloatEnv] = field(default_factory=list)
+    citations: list[tuple[str, int]] = field(default_factory=list)
+    bibliography: set[str] | None = None  # lower-case keys, or None when it could not be read
+    missing_bibliographies: list[str] = field(default_factory=list)
+    external: bool = False  # labels are imported from another document
+
+
+@dataclass
 class Document:
     path: str
     doc_format: str  # latex, markdown, text
@@ -190,6 +214,7 @@ class Document:
     files: list[SourceFile] = field(default_factory=list)
     line_map: list[tuple[int, int, int]] = field(default_factory=list)  # see source.ExpandedSource
     warnings: list[str] = field(default_factory=list)
+    references: LatexReferences | None = None
 
     def is_code(self, offset: int) -> bool:
         """True when the source offset lies inside inline code such as \\texttt{...}."""
@@ -246,8 +271,10 @@ class LintReport:
     path: str
     doc_format: str
     profile: str
-    score: int
-    threshold: int
+    ai_score: int
+    ai_threshold: int
+    clarity_score: int
+    clarity_threshold: int
     passed: bool
     issues: list[Issue]
     word_count: int
@@ -263,6 +290,13 @@ class LintReport:
     suppressed_count: int = 0  # silenced by englisheslint-disable comments
     filtered_count: int = 0  # hidden by --baseline or --diff
     files: list[SourceFile] = field(default_factory=list, repr=False)
+
+    document: Document | None = field(default=None, repr=False)
+
+    @property
+    def score(self) -> int:
+        """The lower of the two scores."""
+        return min(self.ai_score, self.clarity_score)
 
     @property
     def is_empty(self) -> bool:
@@ -286,7 +320,10 @@ class LintReport:
             "format": self.doc_format,
             "profile": self.profile,
             "score": self.score,
-            "threshold": self.threshold,
+            "scores": {
+                "ai_patterns": {"score": self.ai_score, "threshold": self.ai_threshold},
+                "clarity": {"score": self.clarity_score, "threshold": self.clarity_threshold},
+            },
             "passed": self.passed,
             "counts": {
                 "errors": self.error_count,
