@@ -80,10 +80,6 @@ AI_CLICHES: dict[str, str] = {
     "underscore": "emphasize or show",
     "underscores": "emphasizes or shows",
     "underscoring": "emphasizing or showing",
-    "leverage": "use or apply",
-    "leverages": "uses or applies",
-    "leveraging": "using or applying",
-    "leveraged": "used or applied",
 }
 
 # AI002: Generic throat-clearing openings (checked at start of paragraphs/sections)
@@ -209,6 +205,11 @@ ZOMBIE_NOUNS: dict[str, str] = {
 
 # AI005: Inflated C2 / pompous words -> clear, natural academic English
 INFLATED_WORDS: dict[str, str] = {
+    # Common in human papers too, so a warning here rather than an AI001 error
+    "leverage": "use or apply",
+    "leverages": "uses or applies",
+    "leveraging": "using or applying",
+    "leveraged": "used or applied",
     "utilize": "use",
     "utilizes": "uses",
     "utilized": "used",
@@ -266,7 +267,6 @@ INFLATED_WORDS: dict[str, str] = {
     "exacerbating": "worsening",
     "augment": "increase or add to",
     "augments": "increases or adds to",
-    "augmented": "increased or added to",
     "mitigate": "reduce (fine in security/risk; prefer 'reduce' in general prose)",
 }
 
@@ -295,9 +295,9 @@ EMPTY_INTENSIFIERS: dict[str, str] = {
 
 # AC001: Contractions and overly casual phrases in formal academic prose
 CONTRACTIONS_RE_PATTERN = (
-    r"\b(?:don't|doesn't|didn't|won't|wouldn't|can't|couldn't|shouldn't|"
-    r"isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|it's|that's|there's|"
-    r"we're|they're|you're|we've|they've|we'll|they'll|let's|what's|who's)\b"
+    r"\b(?:don['’]t|doesn['’]t|didn['’]t|won['’]t|wouldn['’]t|can['’]t|couldn['’]t|shouldn['’]t|"
+    r"isn['’]t|aren['’]t|wasn['’]t|weren['’]t|haven['’]t|hasn['’]t|hadn['’]t|it['’]s|that['’]s|there['’]s|"
+    r"we['’]re|they['’]re|you['’]re|we['’]ve|they['’]ve|we['’]ll|they['’]ll|let['’]s|what['’]s|who['’]s)\b"
 )
 
 INFORMAL_PHRASES: dict[str, str] = {
@@ -319,6 +319,19 @@ INFORMAL_PHRASES: dict[str, str] = {
     "stuff like": "such as (name specific examples)",
     "things like": "such as (name specific examples)",
     "big deal": "major issue or significant factor",
+}
+
+# Contexts in which a listed phrase is legitimate: phrase -> (pattern before it, pattern after it)
+LEGITIMATE_CONTEXTS: dict[str, tuple[str, str]] = {
+    "leverage": (
+        r"\b(?:financial|operating|market|bank|firm|corporate|debt|statistical|high|higher|low|lower|maximum|"
+        r"excess|the|of|their|its)$",
+        r"^(?:ratios?|scores?|points?|effects?|sampling|constraints?|cycles?|levels?|values?|limits?|statistics?)\b",
+    ),
+    "leveraged": (r"\b(?:highly|over|a|the)$", r"^(?:buyouts?|firms?|banks?|positions?|etfs?|portfolios?|loans?)\b"),
+    # "What kind of function" is a question about categories; "is kind of slow" is a hedge
+    "kind of": (r"(?<!\bis)(?<!\bare)(?<!\bwas)(?<!\bwere)(?<!\bjust)(?<!\bseems)(?<!\bbe)$", r"^$"),
+    "sort of": (r"(?<!\bis)(?<!\bare)(?<!\bwas)(?<!\bwere)(?<!\bjust)(?<!\bseems)(?<!\bbe)$", r"^$"),
 }
 
 # ST001: Formulaic LLM contrast structures

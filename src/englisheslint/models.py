@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+from englisheslint.source import SourceFile
+
 
 class Severity(str, Enum):
     ERROR = "error"
@@ -33,6 +35,15 @@ class RuleMeta:
 
 
 @dataclass
+class Fix:
+    """A replacement of ``text[start:end]``. Offsets refer to the file named by the issue."""
+
+    start: int
+    end: int
+    replacement: str
+
+
+@dataclass
 class Issue:
     rule_id: str
     severity: Severity
@@ -43,10 +54,16 @@ class Issue:
     section: str = ""
     end_line: int | None = None
     column: int | None = None
+    offset: int | None = None  # position of the issue in Document.raw_text
+    match: str = ""  # exact text that triggered a lexical rule
+    fix: Fix | None = None
+    path: str = ""  # differs from the report path when the issue is in an \\input file
 
     def to_dict(self) -> dict:
         return {
             "rule_id": self.rule_id,
+            "path": self.path,
+            "fixable": self.fix is not None,
             "severity": self.severity.value,
             "line": self.line,
             "end_line": self.end_line or self.line,
@@ -67,7 +84,16 @@ class Sentence:
     words: list[str]
     section: str = ""
     has_citation: bool = False
-    is_list_item: bool = False
+    kind: str = "prose"  # prose, list, footnote, caption
+    offsets: list[int] = field(default_factory=list, repr=False)  # raw_text offset of each character
+
+    @property
+    def is_list_item(self) -> bool:
+        return self.kind == "list"
+
+    @property
+    def start(self) -> int | None:
+        return self.offsets[0] if self.offsets else None
 
     @property
     def word_count(self) -> int:
@@ -82,7 +108,15 @@ class Paragraph:
     end_line: int
     sentences: list[Sentence] = field(default_factory=list)
     section: str = ""
-    is_list_item: bool = False
+    kind: str = "prose"
+
+    @property
+    def is_list_item(self) -> bool:
+        return self.kind == "list"
+
+    @property
+    def start(self) -> int | None:
+        return self.sentences[0].start if self.sentences else None
 
     @property
     def word_count(self) -> int:
@@ -119,7 +153,6 @@ class Section:
     end_line: int
     paragraphs: list[Paragraph] = field(default_factory=list)
     list_blocks: list[ListBlock] = field(default_factory=list)
-    raw_lines: list[tuple[int, str]] = field(default_factory=list)
 
     @property
     def sentences(self) -> list[Sentence]:
@@ -153,6 +186,14 @@ class Document:
     sections: list[Section] = field(default_factory=list)
     code_tokens: list[tuple[int, str, str]] = field(default_factory=list)  # (line, token, section)
     citations: list[tuple[int, str, str]] = field(default_factory=list)  # (line, citation, section)
+    code_spans: list[tuple[int, int]] = field(default_factory=list)  # raw_text ranges of inline code
+    files: list[SourceFile] = field(default_factory=list)
+    line_map: list[tuple[int, int, int]] = field(default_factory=list)  # see source.ExpandedSource
+    warnings: list[str] = field(default_factory=list)
+
+    def is_code(self, offset: int) -> bool:
+        """True when the source offset lies inside inline code such as \\texttt{...}."""
+        return any(a <= offset < b for a, b in self.code_spans)
 
     @property
     def paragraphs(self) -> list[Paragraph]:
@@ -218,6 +259,14 @@ class LintReport:
     section_stats: list[SectionStats] = field(default_factory=list)
     code_files_checked: int = 0
     code_symbols_matched: int = 0
+    warnings: list[str] = field(default_factory=list)
+    suppressed_count: int = 0  # silenced by englisheslint-disable comments
+    filtered_count: int = 0  # hidden by --baseline or --diff
+    files: list[SourceFile] = field(default_factory=list, repr=False)
+
+    @property
+    def is_empty(self) -> bool:
+        return self.word_count == 0
 
     @property
     def error_count(self) -> int:
@@ -244,6 +293,8 @@ class LintReport:
                 "warnings": self.warning_count,
                 "info": self.info_count,
                 "total": len(self.issues),
+                "suppressed": self.suppressed_count,
+                "filtered": self.filtered_count,
             },
             "metrics": {
                 "word_count": self.word_count,
@@ -256,5 +307,6 @@ class LintReport:
                 "code_symbols_matched": self.code_symbols_matched,
             },
             "sections": [s.to_dict() for s in self.section_stats],
+            "warnings": self.warnings,
             "issues": [i.to_dict() for i in self.issues],
         }

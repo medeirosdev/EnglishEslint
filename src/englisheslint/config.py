@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import difflib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -36,26 +38,30 @@ class LintConfig:
     ignore_terms: set[str] = field(default_factory=set)
 
     def is_rule_enabled(self, rule_id: str) -> bool:
-        override = self.rule_overrides.get(rule_id.upper())
-        if override is None:
-            override = self.rule_overrides.get(rule_id)
-        return override != "off"
+        return self.resolve_severity(rule_id, Severity.INFO) is not None
 
     def resolve_severity(self, rule_id: str, default: Severity) -> Severity | None:
-        override = self.rule_overrides.get(rule_id.upper()) or self.rule_overrides.get(rule_id)
+        """Return the effective severity of a rule, or None when it is off."""
+        override = self.rule_overrides.get(rule_id.upper())
         if override is None:
             return default
-        override_l = override.lower().strip()
-        if override_l in ("off", "false", "disabled", "none"):
-            return None
-        mapping = {
-            "error": Severity.ERROR,
-            "warning": Severity.WARNING,
-            "warn": Severity.WARNING,
-            "info": Severity.INFO,
-        }
-        return mapping.get(override_l, default)
+        return _SEVERITIES.get(override.lower().strip(), default)
 
+
+class ConfigError(ValueError):
+    """The configuration file is invalid."""
+
+
+_SEVERITIES: dict[str, Severity | None] = {
+    "error": Severity.ERROR,
+    "warning": Severity.WARNING,
+    "warn": Severity.WARNING,
+    "info": Severity.INFO,
+    "off": None,
+    "false": None,
+    "disabled": None,
+    "none": None,
+}
 
 PROFILES: dict[str, dict] = {
     "academic-clear": {
@@ -160,45 +166,77 @@ def _parse_scalar(value: str):
     return v
 
 
-def _parse_simple_yaml(text: str) -> dict:
-    """Zero-dependency parser for flat & 1-level nested YAML config files."""
-    data: dict = {}
-    current_section: str | None = None
-    for raw_line in text.splitlines():
-        # Strip comments outside quotes
-        line = raw_line.split("#", 1)[0].rstrip()
-        if not line.strip():
+def _split_unquoted(text: str, separator: str) -> list[str]:
+    """Split on a separator, ignoring separators inside quoted scalars."""
+    parts = [""]
+    quote = ""
+    for ch in text:
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in "\"'" and not parts[-1].strip():
+            quote = ch  # a quote only opens a string at the start of a scalar
+        elif ch == separator:
+            parts.append("")
             continue
-        indent = len(line) - len(line.lstrip(" "))
-        stripped = line.strip()
+        parts[-1] += ch
+    return parts
 
-        if indent == 0:
-            if ":" not in stripped:
-                continue
-            key, _, rest = stripped.partition(":")
-            key = key.strip()
-            rest = rest.strip()
+
+def _strip_yaml_comment(line: str) -> str:
+    quote = ""
+    for i, ch in enumerate(line):
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in "\"'" and (i == 0 or line[i - 1] in " \t[,:"):
+            quote = ch
+        elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+            return line[:i].rstrip()
+    return line.rstrip()
+
+
+def _split_key(entry: str, line_no: int) -> tuple[str, str]:
+    parts = _split_unquoted(entry, ":")
+    if len(parts) < 2 or not parts[0].strip():
+        raise ConfigError(f"line {line_no}: expected 'key: value', found '{entry}'")
+    return str(parts[0].strip().strip("\"'")), entry[len(parts[0]) + 1 :].strip()
+
+
+def _parse_simple_yaml(text: str) -> dict:
+    """Zero-dependency parser for flat and 1-level nested YAML config files."""
+    data: dict = {}
+    section: str | None = None
+    for line_no, raw_line in enumerate(text.lstrip("\ufeff").splitlines(), start=1):
+        line = _strip_yaml_comment(raw_line)
+        entry = line.strip()
+        if not entry or entry in ("---", "..."):
+            continue
+        is_item = entry == "-" or entry.startswith("- ")
+        if line[0] not in " \t" and not is_item:
+            key, rest = _split_key(entry, line_no)
+            if key in data:
+                raise ConfigError(f"line {line_no}: duplicate key '{key}'")
+            section = None
             if rest == "":
-                current_section = key
+                section = key
+                data[key] = None
+            elif rest == "{}":
                 data[key] = {}
             elif rest.startswith("[") and rest.endswith("]"):
-                inner = rest[1:-1].strip()
-                data[key] = [_parse_scalar(x) for x in inner.split(",") if x.strip()] if inner else []
-                current_section = None
+                data[key] = [_parse_scalar(x) for x in _split_unquoted(rest[1:-1], ",") if x.strip()]
             else:
                 data[key] = _parse_scalar(rest)
-                current_section = None
-        elif current_section is not None:
-            if stripped.startswith("- "):
-                if isinstance(data[current_section], dict) and not data[current_section]:
-                    data[current_section] = []
-                if isinstance(data[current_section], list):
-                    data[current_section].append(_parse_scalar(stripped[2:]))
-            elif ":" in stripped:
-                subkey, _, subval = stripped.partition(":")
-                if not isinstance(data[current_section], dict):
-                    data[current_section] = {}
-                data[current_section][subkey.strip().strip('"\'')] = _parse_scalar(subval)
+            continue
+        if section is None:
+            raise ConfigError(f"line {line_no}: unexpected indentation: '{entry}'")
+        if data[section] is None:
+            data[section] = [] if is_item else {}
+        if is_item != isinstance(data[section], list):
+            raise ConfigError(f"line {line_no}: '{section}' mixes list items and 'key: value' pairs")
+        if is_item:
+            data[section].append(_parse_scalar(entry[1:]))
+        else:
+            subkey, subvalue = _split_key(entry, line_no)
+            data[section][subkey] = _parse_scalar(subvalue)
     return data
 
 
@@ -212,55 +250,77 @@ def find_config_file(start_dir: Path | None = None) -> Path | None:
     return None
 
 
+def _hint(name: str, options: Iterable[str]) -> str:
+    close = difflib.get_close_matches(name, list(options), n=1)
+    return f" (did you mean '{close[0]}'?)" if close else ""
+
+
+def _validate(raw: dict) -> list[str]:
+    from englisheslint.rules import RULES_BY_ID  # rules import this module
+
+    problems: list[str] = []
+    settings = PROFILES["academic-clear"]
+    known = [*settings, "rules", "custom_banlist", "ignore_terms"]
+    for key, value in raw.items():
+        if key not in known:
+            problems.append(f"unknown setting '{key}'{_hint(str(key), known)}")
+        elif key == "profile":
+            if value not in PROFILES:
+                valid = ", ".join(sorted(PROFILES))
+                problems.append(f"unknown profile '{value}'; available: {valid}{_hint(str(value), PROFILES)}")
+        elif key in settings:
+            if isinstance(settings[key], bool):
+                if not isinstance(value, bool):
+                    problems.append(f"'{key}' must be true or false, not '{value}'")
+            elif isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value < float("inf"):
+                problems.append(f"'{key}' must be a non-negative number, not '{value}'")
+        elif value is None:
+            continue
+        elif key == "ignore_terms":
+            if not isinstance(value, list):
+                problems.append("'ignore_terms' must be a list")
+        elif not isinstance(value, dict):
+            problems.append(f"'{key}' must contain 'key: value' pairs")
+        elif key == "rules":
+            for rule_id, severity in value.items():
+                if str(rule_id).upper() not in RULES_BY_ID:
+                    problems.append(f"unknown rule '{rule_id}'{_hint(str(rule_id).upper(), RULES_BY_ID)}")
+                if str(severity).lower() not in _SEVERITIES:
+                    options = ("off", "info", "warning", "error")
+                    problems.append(
+                        f"invalid severity '{severity}' for {rule_id}; use {', '.join(options)}"
+                        f"{_hint(str(severity).lower(), options)}"
+                    )
+    return problems
+
+
 def load_config(
     config_path: Path | None = None,
     profile_override: str | None = None,
     search_dir: Path | None = None,
 ) -> LintConfig:
+    """Load and validate the project configuration. Raises ConfigError when it is invalid."""
+    if config_path is not None and not config_path.is_file():
+        raise ConfigError(f"Config file not found: {config_path}")
     path = config_path or find_config_file(search_dir)
     raw: dict = {}
-    if path is not None and path.is_file():
-        content = path.read_text(encoding="utf-8")
-        if path.suffix == ".json":
-            raw = json.loads(content)
-        else:
-            raw = _parse_simple_yaml(content)
+    if path is not None:
+        try:
+            content = path.read_text(encoding="utf-8")
+            raw = json.loads(content) if path.suffix == ".json" else _parse_simple_yaml(content)
+        except (OSError, ValueError) as exc:  # includes JSON, Unicode and ConfigError
+            raise ConfigError(f"Invalid config {path}: {exc}") from exc
+        if not isinstance(raw, dict):
+            raise ConfigError(f"Invalid config {path}: expected 'key: value' settings")
+        if problems := _validate(raw):
+            raise ConfigError(f"Invalid config {path}:" + "".join(f"\n  - {p}" for p in problems))
 
-    profile_name = profile_override or raw.get("profile", "academic-clear")
-    cfg = get_profile(profile_name)
+    cfg = get_profile(profile_override or raw.get("profile", "academic-clear"))
+    for name in PROFILES["academic-clear"]:
+        if name in raw and name != "profile":
+            setattr(cfg, name, raw[name])
 
-    scalar_fields = (
-        "min_score",
-        "fail_on_errors",
-        "max_sentence_words",
-        "error_sentence_words",
-        "max_paragraph_words",
-        "max_paragraph_sentences",
-        "max_fk_grade",
-        "min_burstiness_std",
-        "max_commas_per_sentence",
-        "max_em_dashes_per_paragraph",
-        "max_em_dashes_per_500_words",
-        "max_consecutive_passive",
-        "max_consecutive_transitions",
-        "abstract_min_words",
-        "abstract_max_words",
-        "allow_contractions",
-        "allow_heavy_lists",
-        "allow_abstract_citations",
-        "max_abstract_conclusion_overlap",
-    )
-    for field_name in scalar_fields:
-        if field_name in raw:
-            setattr(cfg, field_name, raw[field_name])
-
-    if isinstance(raw.get("rules"), dict):
-        cfg.rule_overrides.update({str(k).upper(): str(v).lower() for k, v in raw["rules"].items()})
-
-    if isinstance(raw.get("custom_banlist"), dict):
-        cfg.custom_banlist.update({str(k).lower(): str(v) for k, v in raw["custom_banlist"].items()})
-
-    if isinstance(raw.get("ignore_terms"), list):
-        cfg.ignore_terms.update({str(x).lower() for x in raw["ignore_terms"]})
-
+    cfg.rule_overrides.update({str(k).upper(): str(v).lower() for k, v in (raw.get("rules") or {}).items()})
+    cfg.custom_banlist.update({str(k).lower(): str(v) for k, v in (raw.get("custom_banlist") or {}).items() if k})
+    cfg.ignore_terms.update(str(x).lower() for x in raw.get("ignore_terms") or [])
     return cfg

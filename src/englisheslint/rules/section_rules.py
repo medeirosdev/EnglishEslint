@@ -81,6 +81,7 @@ class AbstractDisciplineRule(BaseRule):
                                 rule_id=self.meta.id,
                                 severity=severity,
                                 line=s.line,
+                                offset=s.start,
                                 end_line=s.end_line,
                                 section=sec.title,
                                 message="Citation found inside the Abstract.",

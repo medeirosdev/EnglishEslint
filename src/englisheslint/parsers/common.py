@@ -6,6 +6,7 @@ import math
 import re
 
 from englisheslint.models import Paragraph, Sentence
+from englisheslint.source import LineIndex
 
 # Case-insensitive academic abbreviations that should NOT terminate a sentence.
 _ABBREVS_CI = (
@@ -167,130 +168,138 @@ def sentence_length_stats(sentences: list[Sentence]) -> tuple[float, float]:
     return mean, math.sqrt(variance)
 
 
-def split_paragraph_into_sentences(
-    clean_lines: list[tuple[int, str]],
-    raw_lines: list[tuple[int, str]],
-    section_title: str,
-    is_list_item: bool = False,
-) -> Paragraph | None:
-    """Split line-mapped paragraph chunks into Sentence objects with exact line spans."""
-    if not clean_lines:
-        return None
+class MappedText:
+    """Text whose every character remembers its offset in the original source."""
 
-    # Build character-to-line mapping on joined clean text
-    joined_parts: list[str] = []
-    char_lines: list[int] = []
-    for line_no, text in clean_lines:
-        piece = text.strip()
-        if not piece:
-            continue
-        if joined_parts:
-            joined_parts.append(" ")
-            char_lines.append(line_no)
-        joined_parts.append(piece)
-        char_lines.extend([line_no] * len(piece))
+    __slots__ = ("text", "offs")
 
-    full_clean = "".join(joined_parts).strip()
-    if not full_clean:
-        return None
+    def __init__(self, text: str = "", offs: list[int] | None = None) -> None:
+        self.text = text
+        self.offs = offs if offs is not None else []
 
-    full_raw = "\n".join(t for _, t in raw_lines)
-    raw_by_line = {ln: txt for ln, txt in raw_lines}
+    @classmethod
+    def from_source(cls, source: str, start: int, end: int) -> MappedText:
+        return cls(source[start:end], list(range(start, end)))
 
-    # Find sentence boundary indices
+    def slice(self, start: int, end: int) -> MappedText:
+        return MappedText(self.text[start:end], self.offs[start:end])
+
+    def strip(self) -> MappedText:
+        start = len(self.text) - len(self.text.lstrip())
+        return self.slice(start, max(start, len(self.text.rstrip())))
+
+    def sub(self, regex: re.Pattern, repl: str | int) -> MappedText:
+        """Replace matches with a literal string, or with the capture group numbered ``repl``."""
+        parts: list[str] = []
+        offs: list[int] = []
+        last = 0
+        for m in regex.finditer(self.text):
+            if m.end() == m.start():
+                continue
+            parts.append(self.text[last : m.start()])
+            offs.extend(self.offs[last : m.start()])
+            if isinstance(repl, int):
+                a, b = m.span(repl)
+                parts.append(self.text[a:b] if a >= 0 else "")
+                offs.extend(self.offs[a:b] if a >= 0 else [])
+            else:
+                parts.append(repl)
+                offs.extend([self.offs[m.start()]] * len(repl))
+            last = m.end()
+        parts.append(self.text[last:])
+        offs.extend(self.offs[last:])
+        return MappedText("".join(parts), offs)
+
+
+_WS_RE = re.compile(r"\s+")
+_CITE_RE = re.compile(_CITE_TOKEN)
+_SPACE_BEFORE_PUNCT_RE = re.compile(r"\s+([.,;:!?])")
+# A citation glued to the full stop ("... gains.\cite{x}") belongs to the sentence that just ended.
+_TRAILING_RE = re.compile(r"(?:[\"')\]}’”]|" + _CITE_TOKEN + r")*")
+
+
+def _drop_citations(mapped: MappedText) -> MappedText:
+    return mapped.sub(_CITE_RE, "").sub(_WS_RE, " ").sub(_SPACE_BEFORE_PUNCT_RE, 1).strip()
+
+
+def _sentence_boundaries(text: str) -> list[int]:
     boundaries: list[int] = []
-    n = len(full_clean)
+    n = len(text)
     i = 0
     while i < n:
-        ch = full_clean[i]
-        if ch in ".!?":
-            # Skip ellipsis "..."
-            if ch == "." and i + 1 < n and full_clean[i + 1] == ".":
-                while i < n and full_clean[i] == ".":
-                    i += 1
-                continue
-            # Skip decimal numbers like 3.14
-            if ch == "." and i > 0 and i + 1 < n and full_clean[i - 1].isdigit() and full_clean[i + 1].isdigit():
+        ch = text[i]
+        if ch not in ".!?":
+            i += 1
+            continue
+        # Skip ellipsis "..."
+        if ch == "." and i + 1 < n and text[i + 1] == ".":
+            while i < n and text[i] == ".":
                 i += 1
-                continue
-            # Must be at end of text or followed by closing quote/bracket + whitespace
-            j = i + 1
-            while j < n and full_clean[j] in "\"')]}'’”":
-                j += 1
-            if j == n or full_clean[j].isspace():
-                prefix = full_clean[max(0, i - 15) : i + 1]
-                if ch == "." and (
-                    _ABBREV_CI_RE.search(prefix)
-                    or _ABBREV_CS_RE.search(prefix)
-                    or _SINGLE_INITIAL_RE.search(prefix)
-                ):
-                    i += 1
-                    continue
-                boundaries.append(j)
-                i = j
-                continue
-        i += 1
-
+            continue
+        j = _TRAILING_RE.match(text, i + 1).end()
+        if j < n and not text[j].isspace():
+            i += 1
+            continue
+        prefix = text[max(0, i - 15) : i + 1]
+        if ch == "." and (
+            _ABBREV_CI_RE.search(prefix) or _ABBREV_CS_RE.search(prefix) or _SINGLE_INITIAL_RE.search(prefix)
+        ):
+            i += 1
+            continue
+        boundaries.append(j)
+        i = j
     if not boundaries or boundaries[-1] < n:
         boundaries.append(n)
+    return boundaries
+
+
+def build_paragraph(
+    mapped: MappedText,
+    source: str,
+    lines: LineIndex,
+    section_title: str,
+    kind: str = "prose",
+) -> Paragraph | None:
+    """Split mapped prose into Sentence objects with exact source positions."""
+    mapped = mapped.sub(_WS_RE, " ").strip()
+    if not mapped.text:
+        return None
 
     sentences: list[Sentence] = []
     start = 0
-    for end in boundaries:
-        # Advance start past leading whitespace
-        while start < end and full_clean[start].isspace():
-            start += 1
-        if start >= end:
-            start = end
-            continue
-        seg = full_clean[start:end].strip()
-        if not seg:
-            start = end
-            continue
-
-        start_line = char_lines[min(start, len(char_lines) - 1)]
-        end_idx = max(start, min(end - 1, len(char_lines) - 1))
-        end_line = char_lines[end_idx]
-
-        # Detect citation strictly within this sentence (via CITETOKEN or inline citation syntax)
-        has_cit = (_CITE_TOKEN in seg) or bool(_CITATION_MARKER_RE.search(seg))
-        clean_seg = re.sub(r"\s*" + _CITE_TOKEN + r"\s*", " ", seg)
-        clean_seg = re.sub(r"\s+([.,;:!?])", r"\1", clean_seg)
-        clean_seg = re.sub(r"\s+", " ", clean_seg).strip()
-
-        span_raw = " ".join(
-            raw_by_line[ln] for ln in range(start_line, end_line + 1) if ln in raw_by_line
-        )
-
-        words = tokenize_words(clean_seg)
-        if words:
-            sentences.append(
-                Sentence(
-                    text=clean_seg,
-                    raw_text=span_raw,
-                    line=start_line,
-                    end_line=end_line,
-                    words=words,
-                    section=section_title,
-                    has_citation=has_cit,
-                    is_list_item=is_list_item,
-                )
-            )
+    for end in _sentence_boundaries(mapped.text):
+        segment = mapped.slice(start, end).strip()
         start = end
+        has_citation = _CITE_TOKEN in segment.text or bool(_CITATION_MARKER_RE.search(segment.text))
+        clean = _drop_citations(segment)
+        words = tokenize_words(clean.text)
+        if not words:
+            if has_citation and sentences:
+                sentences[-1].has_citation = True
+            continue
+        first, last = clean.offs[0], max(clean.offs)
+        sentences.append(
+            Sentence(
+                text=clean.text,
+                raw_text=source[first : last + 1],
+                line=lines.line_at(first),
+                end_line=lines.line_at(last),
+                words=words,
+                section=section_title,
+                has_citation=has_citation,
+                kind=kind,
+                offsets=clean.offs,
+            )
+        )
 
     if not sentences:
         return None
-
-    clean_para = re.sub(r"\s*" + _CITE_TOKEN + r"\s*", " ", full_clean)
-    clean_para = re.sub(r"\s+([.,;:!?])", r"\1", clean_para)
-    clean_para = re.sub(r"\s+", " ", clean_para).strip()
-
     return Paragraph(
-        text=clean_para,
-        raw_text=full_raw,
-        line=clean_lines[0][0],
-        end_line=clean_lines[-1][0],
+        text=_drop_citations(mapped).text,
+        raw_text=source[mapped.offs[0] : max(mapped.offs) + 1],
+        line=sentences[0].line,
+        end_line=sentences[-1].end_line,
         sentences=sentences,
         section=section_title,
-        is_list_item=is_list_item,
+        kind=kind,
     )

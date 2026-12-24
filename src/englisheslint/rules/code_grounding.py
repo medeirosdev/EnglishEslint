@@ -42,6 +42,18 @@ def _looks_like_code_symbol(token: str) -> bool:
     return has_underscore or has_camel or has_parens
 
 
+def symbols_in_prose(doc: Document, code_inventory: CodeInventory) -> set[str]:
+    """Return the project symbols that the document mentions anywhere."""
+    prose = " ".join(p.text for p in doc.paragraphs)
+    words = set(re.findall(r"\w+", prose))
+    return {
+        sym
+        for sym in code_inventory.symbols
+        if len(sym) >= 4
+        and (sym in words or (not sym.isidentifier() and re.search(rf"(?<!\w){re.escape(sym)}(?!\w)", prose)))
+    }
+
+
 class CodeGroundingRule(BaseRule):
     meta = RuleMeta(
         id="CG001",
@@ -93,10 +105,7 @@ class CodeGroundingRule(BaseRule):
                 )
 
         # 2. Check if any known project symbol appears in prose (even outside \texttt)
-        full_prose = " ".join(p.text for p in doc.paragraphs)
-        for sym in code_inventory.symbols:
-            if len(sym) >= 4 and re.search(r"\b" + re.escape(sym) + r"\b", full_prose):
-                matched_symbols.add(sym)
+        matched_symbols |= symbols_in_prose(doc, code_inventory)
 
         # 3. If a Methodology / Implementation section exists (>=80 words) with zero code references, advise grounding
         method_secs = [s for s in doc.sections if s.kind == "methodology" and s.word_count >= 80]

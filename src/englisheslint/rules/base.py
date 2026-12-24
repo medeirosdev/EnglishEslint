@@ -23,7 +23,7 @@ class BaseRule(ABC):
 
 
 def make_excerpt(text: str, max_len: int = 88) -> str:
-    clean = " ".join(text.split())
+    clean = " ".join(text.replace("MATHTOKEN", "[math]").split())
     if len(clean) <= max_len:
         return clean
     return clean[: max_len - 3].rstrip() + "..."

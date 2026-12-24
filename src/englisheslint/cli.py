@@ -3,89 +3,154 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from englisheslint import __version__
+from englisheslint.baseline import Baseline, BaselineError, ChangedLines, write_baseline
 from englisheslint.blueprints import BLUEPRINTS, get_blueprint
-from englisheslint.config import PROFILES, load_config
-from englisheslint.engine import lint_file, lint_text
+from englisheslint.config import PROFILES, ConfigError, LintConfig, load_config
+from englisheslint.engine import filter_report, lint_file, lint_text
+from englisheslint.fixes import fix_reports
 from englisheslint.formatters import format_agent, format_github, format_json, format_terminal
+from englisheslint.models import LintReport
+from englisheslint.parsers import extract_code_inventory
 from englisheslint.rules import ALL_RULES, RULES_BY_ID
-from englisheslint.scaffolding import scaffold_project
+from englisheslint.scaffolding import ScaffoldError, scaffold_project
+from englisheslint.source import SourceError
+
+
+def _fail(message: str) -> int:
+    print(f"Error: {message}", file=sys.stderr)
+    return 2
+
 
 _LINTABLE_EXTS = {".tex", ".ltx", ".md", ".markdown", ".txt"}
 _IGNORE_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", ".claude", ".agents"}
 
 
-def _collect_targets(raw_paths: list[str]) -> list[Path]:
-    targets: list[Path] = []
+def _collect_targets(raw_paths: list[str]) -> tuple[list[Path], set[Path]]:
+    """Return the files to lint and, among them, those found by scanning a directory."""
+    targets: dict[Path, None] = {}
+    scanned: set[Path] = set()
     for item in raw_paths:
         p = Path(item)
         if not p.exists():
             raise FileNotFoundError(f"Path not found: {item}")
-        if p.is_file():
-            targets.append(p)
-        elif p.is_dir():
-            for child in sorted(p.rglob("*")):
-                if any(part in _IGNORE_DIRS for part in child.parts):
-                    continue
-                if child.is_file() and child.suffix.lower() in _LINTABLE_EXTS:
-                    targets.append(child)
-    return targets
+        if not p.is_dir():
+            targets[p] = None
+            continue
+        for child in sorted(p.rglob("*")):
+            if any(part in _IGNORE_DIRS for part in child.relative_to(p).parts):
+                continue
+            if child.is_file() and child.suffix.lower() in _LINTABLE_EXTS and child not in targets:
+                targets[child] = None
+                scanned.add(child)
+    return list(targets), scanned
+
+
+def _lint_paths(args: argparse.Namespace, config_for: Callable[[Path], LintConfig]) -> list[LintReport]:
+    targets, scanned = _collect_targets(args.paths)
+    inventory = extract_code_inventory([Path(c) for c in args.code]) if args.code else None
+    reports: list[LintReport] = []
+    included: set[Path] = set()
+    for target in targets:
+        report = lint_file(
+            target,
+            doc_format=args.doc_format,
+            config=config_for(target),
+            code_inventory=inventory,
+            follow_inputs=not args.no_follow,
+        )
+        included.update(Path(f.path).resolve() for f in report.files[1:])
+        reports.append(report)
+
+    # In a directory scan, chapters are reported once, through the file that \\input's them.
+    result = []
+    for target, report in zip(targets, reports):
+        if target in scanned and target.resolve() in included:
+            continue
+        if target in scanned and report.is_empty:
+            print(f"Skipped {target}: no prose found", file=sys.stderr)
+            continue
+        result.append(report)
+    return result
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
-    search_dir = Path(args.paths[0]).resolve().parent if args.paths and Path(args.paths[0]).exists() else Path.cwd()
-    cfg = load_config(
-        config_path=Path(args.config) if args.config else None,
-        profile_override=args.profile,
-        search_dir=search_dir,
-    )
-    if args.min_score is not None:
-        cfg.min_score = args.min_score
-    if args.no_fail_on_errors:
-        cfg.fail_on_errors = False
+    if args.stdin and (args.fix or args.fix_dry_run or args.diff or args.baseline or args.write_baseline):
+        return _fail("--stdin cannot be combined with --fix, --diff or baseline options.")
+    if not args.stdin and not args.paths:
+        return _fail("provide at least one file/directory path or use --stdin.")
+    if args.write_baseline and (args.baseline or args.diff):
+        return _fail("--write-baseline records every issue, so it cannot be combined with --baseline or --diff.")
+    for code_path in args.code or []:
+        if not Path(code_path).exists():
+            return _fail(f"--code path not found: {code_path}")
 
-    code_paths = [Path(c) for c in (args.code or [])]
-    for cp in code_paths:
-        if not cp.exists():
-            print(f"Error: --code path not found: {cp}", file=sys.stderr)
-            return 2
+    configs: dict[Path, LintConfig] = {}
 
-    reports = []
+    def config_for(target: Path) -> LintConfig:
+        directory = target.resolve().parent
+        if directory not in configs:
+            cfg = load_config(
+                config_path=Path(args.config) if args.config else None,
+                profile_override=args.profile,
+                search_dir=directory,
+            )
+            if args.min_score is not None:
+                cfg.min_score = args.min_score
+            if args.no_fail_on_errors:
+                cfg.fail_on_errors = False
+            configs[directory] = cfg
+        return configs[directory]
+
     if args.stdin:
-        text = sys.stdin.read()
-        reports.append(
+        reports = [
             lint_text(
-                text,
-                path=args.stdin_filename or "<stdin>",
+                sys.stdin.read(),
+                path=args.stdin_filename,
                 doc_format=args.doc_format,
-                config=cfg,
-                code_paths=code_paths or None,
+                config=config_for(Path(args.stdin_filename)),
+                code_paths=[Path(c) for c in args.code or []] or None,
             )
-        )
+        ]
     else:
-        if not args.paths:
-            print("Error: provide at least one file/directory path or use --stdin.", file=sys.stderr)
-            return 2
-        try:
-            targets = _collect_targets(args.paths)
-        except FileNotFoundError as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            return 2
-        if not targets:
-            print("No lintable files (.tex, .md, .txt) found in the given path(s).", file=sys.stderr)
-            return 2
-        for t in targets:
-            reports.append(
-                lint_file(
-                    t,
-                    doc_format=args.doc_format,
-                    config=cfg,
-                    code_paths=code_paths or None,
-                )
-            )
+        reports = _lint_paths(args, config_for)
+        if not reports:
+            return _fail("no lintable prose (.tex, .md, .txt) found in the given path(s).")
+
+    if args.write_baseline:
+        total = write_baseline(Path(args.write_baseline), reports)
+        print(f"Recorded {total} issue(s) in {args.write_baseline}")
+        return 0
+
+    def apply_filters() -> None:
+        filters = []
+        if args.baseline:
+            filters.append(Baseline(Path(args.baseline)))
+        if args.diff:
+            filters.append(ChangedLines(args.diff))
+        for report in reports:
+            for active in filters:
+                filter_report(report, lambda i, f=active, r=report: f.is_new(i, r), config_for(Path(report.path)))
+
+    apply_filters()
+
+    if args.fix or args.fix_dry_run:
+        count, diff, warnings = fix_reports(reports, dry_run=args.fix_dry_run)
+        for warning in warnings:
+            print(f"Warning: {warning}", file=sys.stderr)
+        if args.fix_dry_run:
+            print(diff, end="")
+            print(f"{count} fix(es) available; no file was changed.", file=sys.stderr)
+            return 0
+        print(f"Applied {count} fix(es).", file=sys.stderr)
+        if count:
+            reports = _lint_paths(args, config_for)
+            apply_filters()
 
     if args.format == "agent":
         output = format_agent(reports)
@@ -100,8 +165,23 @@ def _cmd_check(args: argparse.Namespace) -> int:
     if output:
         print(output)
 
-    all_passed = all(r.passed for r in reports)
-    return 0 if all_passed else 1
+    return 0 if all(r.passed for r in reports) else 1
+
+
+def _cmd_hook(_args: argparse.Namespace) -> int:
+    """Claude Code PostToolUse hook: exit code 2 sends stderr back to the agent."""
+    try:
+        payload = json.load(sys.stdin)
+        file_path = Path(payload["tool_input"]["file_path"])
+    except (ValueError, KeyError, TypeError):
+        return 0
+    if file_path.suffix.lower() not in {".tex", ".ltx"} or not file_path.is_file():
+        return 0
+    report = lint_file(file_path, config=load_config(search_dir=file_path.resolve().parent))
+    if report.passed or report.is_empty:
+        return 0
+    print(format_agent([report]), file=sys.stderr)
+    return 2
 
 
 def _cmd_init(args: argparse.Namespace) -> int:
@@ -223,7 +303,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument("--no-color", action="store_true", help="Disable ANSI colors.")
     p_check.add_argument("--stdin", action="store_true", help="Read document from stdin.")
     p_check.add_argument("--stdin-filename", default="<stdin>", help="Virtual filename when using --stdin.")
+    p_check.add_argument("--fix", action="store_true", help="Apply safe replacements to the files, then re-check.")
+    p_check.add_argument("--fix-dry-run", action="store_true", help="Print the --fix changes as a diff and exit.")
+    p_check.add_argument("--baseline", metavar="FILE", help="Hide the issues recorded in this baseline file.")
+    p_check.add_argument("--write-baseline", metavar="FILE", help="Record all current issues as the baseline.")
+    p_check.add_argument("--diff", metavar="REF", help="Report only issues on lines changed since this git reference.")
+    p_check.add_argument("--no-follow", action="store_true", help="Do not read LaTeX \\input and \\include files.")
     p_check.set_defaults(func=_cmd_check)
+
+    # hook
+    p_hook = sub.add_parser("hook", help="Run as a Claude Code PostToolUse hook (reads the event from stdin).")
+    p_hook.set_defaults(func=_cmd_hook)
 
     # init
     p_init = sub.add_parser(
@@ -268,7 +358,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (ConfigError, SourceError, BaselineError, ScaffoldError, FileNotFoundError) as exc:
+        return _fail(str(exc))
 
 
 if __name__ == "__main__":

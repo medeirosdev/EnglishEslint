@@ -5,11 +5,15 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from englisheslint.config import PROFILES
+
 DEFAULT_CONFIG_YAML = """# EnglishEslint configuration
 # Profiles: academic-clear | academic-simple | report-tech
 profile: {profile}
-min_score: 85
-fail_on_errors: true
+
+# Every profile setting can be overridden (see `englisheslint profiles`)
+# min_score: {min_score}
+# fail_on_errors: true
 
 # Override individual rule severities: off | info | warning | error
 rules:
@@ -18,7 +22,7 @@ rules:
   ST001: error
   LX001: error
 
-# Project-specific banned phrases (optional)
+# Project-specific banned phrases, reported as CB001 (optional)
 custom_banlist:
   # "state-of-the-art paradigm": "recent method"
 
@@ -56,7 +60,7 @@ Do **not** consider the writing task complete until:
 - `errors=0`
 - `SCORE >= 85` (or the threshold in `.englisheslint.yml`)
 
-Fix every reported line directly rather than softening the config.
+Fix every reported line directly rather than softening the config or adding `englisheslint-disable` comments.
 <!-- ENGLISHESLINT:END -->
 """
 
@@ -94,17 +98,15 @@ Use this skill whenever writing, editing, or reviewing academic papers (`.tex`),
 4. **Iterate until PASS:**
    - Fix every `[ERROR]` first, then address `[WARNING]` items line by line.
    - Re-run `englisheslint check` after edits until `RESULT: PASS` (`errors=0` and `SCORE >= target`).
-   - Never disable rules to bypass failures unless the user explicitly asks to change `.englisheslint.yml`.
+   - `englisheslint check <file> --fix` applies the safe word-level replacements for you.
+   - Never disable rules, add `englisheslint-disable` comments, or write a baseline to bypass failures unless the user explicitly asks to change `.englisheslint.yml`.
 """
 
-CLAUDE_HOOK_COMMAND = (
-    'python3 -c "import json,sys,subprocess,pathlib; '
-    "d=json.load(sys.stdin); "
-    "p=(d.get('tool_input') or {}).get('file_path',''); "
-    "ext=pathlib.Path(p).suffix.lower(); "
-    "sys.exit(0) if ext not in ('.tex','.ltx') else "
-    "sys.exit(subprocess.call(['englisheslint','check',p,'--format','agent']))\""
-)
+CLAUDE_HOOK_COMMAND = "englisheslint hook"
+
+
+class ScaffoldError(Exception):
+    """An existing project file could not be updated safely."""
 
 
 def _upsert_marked_section(path: Path, section_text: str, force: bool = False) -> str:
@@ -133,44 +135,52 @@ def _upsert_marked_section(path: Path, section_text: str, force: bool = False) -
 def _write_if_needed(path: Path, content: str, force: bool = False) -> str:
     if path.exists() and not force:
         return "skipped (exists)"
+    status = "overwritten" if path.exists() else "created"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
-    return "overwritten" if path.exists() and force else "created"
+    return status
 
 
-def _configure_claude_hook(project_dir: Path) -> str:
-    settings_path = project_dir / ".claude" / "settings.json"
-    settings_path.parent.mkdir(parents=True, exist_ok=True)
+def _load_claude_settings(path: Path) -> dict:
+    """Read .claude/settings.json, refusing to continue if its contents would be lost."""
+    if not path.exists():
+        return {}
+    problem = ""
+    data = None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig").strip() or "{}")
+    except ValueError as exc:
+        problem = f"it is not valid JSON ({exc})"
+    else:
+        hooks = data.get("hooks", {}) if isinstance(data, dict) else None
+        post_tool = hooks.get("PostToolUse", []) if isinstance(hooks, dict) else None
+        if not isinstance(post_tool, list) or not all(isinstance(e, dict) for e in post_tool):
+            problem = "its structure is not what Claude Code expects"
+    if problem:
+        raise ScaffoldError(f"Cannot add the hook to {path}: {problem}. Fix the file and run init again.")
+    return data
 
-    data: dict = {}
-    if settings_path.exists():
-        try:
-            data = json.loads(settings_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            data = {}
 
-    hooks = data.setdefault("hooks", {})
-    post_tool = hooks.setdefault("PostToolUse", [])
-
-    # Check if already registered
+def _configure_claude_hook(settings_path: Path, data: dict) -> str:
+    post_tool = data.setdefault("hooks", {}).setdefault("PostToolUse", [])
+    status = "configured"
     for entry in post_tool:
-        for h in entry.get("hooks", []):
-            if "englisheslint" in str(h.get("command", "")):
+        for hook in entry.get("hooks", []):
+            command = str(hook.get("command", ""))
+            if "englisheslint" not in command:
+                continue
+            # Version 0.1 installed an inline script whose output never reached the agent.
+            if "subprocess.call(['englisheslint'" not in command:
                 return "skipped (hook already configured)"
-
-    post_tool.append(
-        {
-            "matcher": "Edit|Write",
-            "hooks": [
-                {
-                    "type": "command",
-                    "command": CLAUDE_HOOK_COMMAND,
-                }
-            ],
-        }
-    )
-    settings_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return "configured"
+            hook["command"] = CLAUDE_HOOK_COMMAND
+            status = "updated"
+    if status == "configured":
+        post_tool.append(
+            {"matcher": "Edit|Write", "hooks": [{"type": "command", "command": CLAUDE_HOOK_COMMAND}]}
+        )
+    settings_path.parent.mkdir(parents=True, exist_ok=True)
+    settings_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return status
 
 
 def scaffold_project(
@@ -181,10 +191,13 @@ def scaffold_project(
 ) -> list[tuple[str, str]]:
     """Initialize EnglishEslint config + Claude CLI & Antigravity CLI instructions/skills."""
     results: list[tuple[str, str]] = []
+    settings_path = project_dir / ".claude" / "settings.json"
+    # Checked first so that a failure leaves the project untouched
+    settings = _load_claude_settings(settings_path) if with_claude_hook else {}
     project_dir.mkdir(parents=True, exist_ok=True)
 
     cfg_path = project_dir / ".englisheslint.yml"
-    status = _write_if_needed(cfg_path, DEFAULT_CONFIG_YAML.format(profile=profile), force=force)
+    status = _write_if_needed(cfg_path, DEFAULT_CONFIG_YAML.format(profile=profile, min_score=PROFILES[profile]["min_score"]), force=force)
     results.append((str(cfg_path), status))
 
     claude_md = project_dir / "CLAUDE.md"
@@ -200,7 +213,6 @@ def scaffold_project(
     results.append((str(agy_skill), _write_if_needed(agy_skill, SKILL_MD_CONTENT, force=force)))
 
     if with_claude_hook:
-        hook_status = _configure_claude_hook(project_dir)
-        results.append((str(project_dir / ".claude" / "settings.json"), hook_status))
+        results.append((str(settings_path), _configure_claude_hook(settings_path, settings)))
 
     return results
