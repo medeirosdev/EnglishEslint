@@ -15,6 +15,7 @@ from englisheslint.config import PROFILES, ConfigError, LintConfig, load_config
 from englisheslint.engine import filter_report, lint_file, lint_text
 from englisheslint.fixes import fix_reports
 from englisheslint.formatters import format_agent, format_github, format_json, format_terminal
+from englisheslint.html_report import format_html
 from englisheslint.models import LintReport
 from englisheslint.parsers import extract_code_inventory
 from englisheslint.rules import ALL_RULES, RULES_BY_ID
@@ -102,6 +103,10 @@ def _cmd_check(args: argparse.Namespace) -> int:
             )
             if args.min_score is not None:
                 cfg.min_score = args.min_score
+            if args.min_ai_score is not None:
+                cfg.min_ai_score = args.min_ai_score
+            if args.min_clarity_score is not None:
+                cfg.min_clarity_score = args.min_clarity_score
             if args.no_fail_on_errors:
                 cfg.fail_on_errors = False
             configs[directory] = cfg
@@ -158,11 +163,17 @@ def _cmd_check(args: argparse.Namespace) -> int:
         output = format_json(reports)
     elif args.format == "github":
         output = format_github(reports)
+    elif args.format == "html":
+        output = format_html(reports)
     else:
-        use_color = False if args.no_color else None
+        use_color = False if args.no_color or args.output else None
         output = format_terminal(reports, show_sections=args.sections, use_color=use_color)
 
-    if output:
+    if args.output:
+        Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.output).write_text(output.rstrip("\n") + "\n", encoding="utf-8")
+        print(f"Report written to {args.output}", file=sys.stderr)
+    elif output:
         print(output)
 
     return 0 if all(r.passed for r in reports) else 1
@@ -258,10 +269,13 @@ def _cmd_blueprint(args: argparse.Namespace) -> int:
 def _cmd_profiles(_args: argparse.Namespace) -> int:
     print("Available academic profiles:\n")
     for name, data in PROFILES.items():
+        error_words = data["error_sentence_words"]
+        error_note = f" (err>{error_words}w)" if error_words else ""
         print(f"  {name}")
         print(
-            f"    min_score={data['min_score']} | max_sentence={data['max_sentence_words']}w "
-            f"(err>{data['error_sentence_words']}w) | max_para={data['max_paragraph_words']}w | "
+            f"    min_ai_score={data['min_ai_score']} | min_clarity_score={data['min_clarity_score']} | "
+            f"max_sentence={data['max_sentence_words']}w"
+            f"{error_note} | max_para={data['max_paragraph_words']}w | "
             f"max_fk={data['max_fk_grade']} | min_rhythm_std={data['min_burstiness_std']} | "
             f"contractions={'allow' if data['allow_contractions'] else 'forbid'}"
         )
@@ -292,12 +306,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_check.add_argument(
         "-f",
         "--format",
-        choices=("text", "agent", "json", "github"),
+        choices=("text", "agent", "json", "github", "html"),
         default="text",
         help="Output format (use 'agent' for Claude CLI / Antigravity CLI loops).",
     )
+    p_check.add_argument("-o", "--output", metavar="FILE", help="Write the report to a file.")
     p_check.add_argument("--doc-format", choices=("latex", "markdown", "text"), default=None, help="Force parser.")
-    p_check.add_argument("--min-score", type=int, default=None, help="Override minimum passing score (0-100).")
+    p_check.add_argument("--min-score", type=int, default=None, help="Minimum for both scores (0-100).")
+    p_check.add_argument("--min-ai-score", type=int, default=None, help="Minimum AI-pattern score (0-100).")
+    p_check.add_argument("--min-clarity-score", type=int, default=None, help="Minimum clarity score (0-100).")
     p_check.add_argument("--no-fail-on-errors", action="store_true", help="Do not fail strictly on ERROR issues.")
     p_check.add_argument("--sections", action="store_true", help="Show per-section readability metrics.")
     p_check.add_argument("--no-color", action="store_true", help="Disable ANSI colors.")
@@ -360,7 +377,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (ConfigError, SourceError, BaselineError, ScaffoldError, FileNotFoundError) as exc:
+    except (ConfigError, SourceError, BaselineError, ScaffoldError, OSError) as exc:
         return _fail(str(exc))
 
 

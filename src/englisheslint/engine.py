@@ -14,19 +14,16 @@ from englisheslint.rules.code_grounding import symbols_in_prose
 from englisheslint.source import LineIndex, read_source
 from englisheslint.suppress import find_suppressions, is_suppressed
 
+# Shorter texts are graded as if they had this many words, so that one issue cannot sink a paragraph
+_MIN_WORDS = 450
+
 
 def compute_score(issues: list[Issue], word_count: int) -> int:
-    """Compute a 0-100 clarity/humanity score normalized gently by document length."""
+    """Turn the penalty per 450 words into a 0-100 score. The length of a paper does not change it."""
     if word_count == 0:
         return 0  # nothing was checked, so there is nothing to approve
-    if not issues:
-        return 100
-    raw_penalty = sum(issue.severity.penalty for issue in issues)
-    # Normalize gracefully for long papers while keeping short excerpts strict
-    scale = max(1.0, word_count / 450.0) ** 0.72
-    normalized_penalty = raw_penalty / scale
-    score = int(round(max(0.0, min(100.0, 100.0 - normalized_penalty))))
-    return score
+    penalty = sum(issue.severity.penalty for issue in issues)
+    return round(max(0.0, 100.0 - penalty / max(1.0, word_count / _MIN_WORDS)))
 
 
 def lint_document(
@@ -42,12 +39,15 @@ def lint_document(
         if eff_severity is None:
             continue
         found = rule.check(doc, cfg, eff_severity, code_inventory=code_inventory)
+        for issue in found:
+            issue.group = "ai" if rule.meta.ai_pattern else "clarity"
         issues.extend(found)
 
     # Lexical rules know the exact character, which may be on a later line than the sentence start
     lines = LineIndex(doc.raw_text)
     for issue in issues:
         if issue.offset is not None:
+            issue.doc_offset = issue.offset
             issue.line = lines.line_at(issue.offset)
             issue.column = lines.column_at(issue.offset)
             issue.end_line = max(issue.line, issue.end_line or issue.line)
@@ -106,8 +106,10 @@ def lint_document(
         path=doc.path,
         doc_format=doc.doc_format,
         profile=cfg.profile,
-        score=0,
-        threshold=cfg.min_score,
+        ai_score=0,
+        ai_threshold=cfg.min_ai_score,
+        clarity_score=0,
+        clarity_threshold=cfg.min_clarity_score,
         passed=False,
         issues=issues,
         word_count=word_count,
@@ -122,6 +124,7 @@ def lint_document(
         warnings=warnings,
         suppressed_count=suppressed_count,
         files=doc.files,
+        document=doc,
     )
     _grade(report, cfg)
     return report
@@ -155,10 +158,12 @@ def _map_to_file(issue: Issue, doc: Document, lines: LineIndex) -> None:
 
 
 def _grade(report: LintReport, cfg: LintConfig) -> None:
-    report.score = compute_score(report.issues, report.word_count)
+    report.ai_score = compute_score([i for i in report.issues if i.group == "ai"], report.word_count)
+    report.clarity_score = compute_score([i for i in report.issues if i.group != "ai"], report.word_count)
     report.passed = (
         not report.is_empty
-        and report.score >= cfg.min_score
+        and report.ai_score >= cfg.min_ai_score
+        and report.clarity_score >= cfg.min_clarity_score
         and (not cfg.fail_on_errors or report.error_count == 0)
     )
 

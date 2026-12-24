@@ -11,7 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/dependencies-zero-10B981?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/rules-29%20deterministic-6366F1?style=flat-square" alt="29 Rules" />
+  <img src="https://img.shields.io/badge/rules-34%20deterministic-6366F1?style=flat-square" alt="34 Rules" />
   <img src="https://img.shields.io/badge/formats-LaTeX%20%7C%20Markdown%20%7C%20Code-0EA5E9?style=flat-square" alt="Formats" />
   <img src="https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square" alt="MIT License" />
 </p>
@@ -24,13 +24,13 @@ LLMs write academic English in two exhausting ways:
 1. **Synthetic AI slop:** *"In today's rapidly evolving landscape, this study delves into the intricate interplay..."*, bloated nominalizations (*"conduct an evaluation of"*), and endless `\item \textbf{Label:}` bullet lists.
 2. **Hyper-compressed walls of prose:** 65-word sentences glued together with semicolons, nested parentheses, and 10 statistics stuffed into one breath.
 
-Telling Claude or Gemini *"write like a human"* rarely sticks because prompts are soft suggestions. **EnglishEslint** turns clear academic writing into a **deterministic build check** with exact `file:line` diagnostics, a `0–100` score, and non-zero exit codes — so **Claude CLI**, **Antigravity CLI**, and human authors iterate until the prose is genuinely clear.
+Telling Claude or Gemini *"write like a human"* rarely sticks because prompts are soft suggestions. **EnglishEslint** turns clear academic writing into a **deterministic build check** with exact `file:line` diagnostics, separate `0–100` scores for AI patterns and clarity, and non-zero exit codes — so **Claude CLI**, **Antigravity CLI**, and human authors iterate until the prose is genuinely clear.
 
 ### Before vs. After (Bundled Examples)
 
-| Document | Result | Score | What Happened |
+| Document | Result | AI patterns / Clarity | What Happened |
 | --- | :---: | :---: | --- |
-| [`examples/ai_slop_paper.tex`](examples/ai_slop_paper.tex) | **FAIL** | **0 / 100** | Caught AI clichés (`AI001`), generic openings (`AI002`), bold-lead bullets (`LX001`), ungrounded claims (`LX003`), and hallucinated `\texttt{hyper\_quantum\_sync()}` (`CG001`). |
+| [`examples/ai_slop_paper.tex`](examples/ai_slop_paper.tex) | **FAIL** | **0 / 18** | Caught AI clichés (`AI001`), generic openings (`AI002`), bold-lead bullets (`LX001`), ungrounded claims (`LX003`), and hallucinated `\texttt{hyper\_quantum\_sync()}` (`CG001`). |
 | [`examples/human_academic_paper.tex`](examples/human_academic_paper.tex) | **PASS** | **98 / 100** | 0 errors, varied natural rhythm, concrete numbers, and 4 real symbols verified against [`examples/sample_code/optimizer.py`](examples/sample_code/optimizer.py). |
 
 ---
@@ -41,7 +41,11 @@ Telling Claude or Gemini *"write like a human"* rarely sticks because prompts ar
 - **Multi-File Papers:** Follows `\input`, `\include`, `\subfile`, and `\import`, and reports each issue in the file where it occurs.
 - **Safe Autofix (`--fix`):** Replaces wordy phrases only where meaning and grammar are preserved.
 - **Made for Existing Papers:** Inline `disable` comments, baselines, and `--diff main` let you adopt the linter without fixing everything first.
-- **29 Deterministic Academic Rules:** Catches both classic LLM clichés and dense, unreadable academic prose (semicolon chaining, parenthetical overload, stat-dumping).
+- **Two Scores:** *AI patterns* and *Clarity* are graded separately, so a dense human paper is not mistaken for an AI one.
+- **Limits From Real Papers:** Thresholds and AI phrases come from [measurements](benchmarks/RESULTS.md) on 60 human papers and about 4,000 paired abstracts.
+- **Cross-Reference Checks:** Finds undefined `\ref`s, figures nobody mentions, `\cite` keys missing from the `.bib`, and unexplained acronyms.
+- **HTML Report:** A single file to share with a supervisor or co-author, with every issue marked in the text.
+- **34 Deterministic Academic Rules:** Catches both classic LLM clichés and dense, unreadable academic prose (semicolon chaining, parenthetical overload, stat-dumping).
 - **Code-to-Paper Grounding (`--code`):** Cross-checks `\texttt{...}` / `` `...` `` symbols against your real Python, JS/TS, C/C++, Java, Rust, or Go codebase to catch hallucinated function names.
 - **Native CLI Agent Workflow (`englisheslint init`):** Scaffolds `.englisheslint.yml`, `CLAUDE.md`, `AGENTS.md`, skills for **Claude CLI** & **Antigravity CLI**, plus an optional Claude Code `PostToolUse` hook.
 - **Academic Blueprints (`englisheslint blueprint`):** Human-first article guides and starter LaTeX templates (`imrad`, `ieee`, `lab-report`, `literature-review`, `thesis-chapter`).
@@ -112,14 +116,15 @@ englisheslint check examples/ai_slop_paper.tex --code examples/sample_code --for
 ```
 
 ```text
-RESULT: FAIL | FILE: examples/ai_slop_paper.tex | SCORE: 0/100 (min 85) | PROFILE: academic-clear
-METRICS: words=345 sentences=21 avg_len=16.4 rhythm_std=7.5 fk_grade=15.0 errors=20 warnings=35 info=3
+RESULT: FAIL | FILE: examples/ai_slop_paper.tex | AI_PATTERNS: 0/100 (min 90) | CLARITY: 18/100 (min 80) | PROFILE: academic-clear
+METRICS: words=345 sentences=21 avg_len=16.4 rhythm_std=7.5 fk_grade=15.0 errors=21 warnings=39 info=2
 ISSUES:
 - examples/ai_slop_paper.tex:12 [ERROR] [AI001] (Abstract) AI cliché: "delves into" | FIX: Prefer: examines or analyzes
 - examples/ai_slop_paper.tex:12 [ERROR] [ST001] (Abstract) Formulaic AI contrast structure detected. | FIX: Overused AI 'Not only... (but) also...' framing. Rewrite as a direct statement or two short sentences.
-- examples/ai_slop_paper.tex:21 [ERROR] [LX001] (Introduction) AI bold-lead bullet pattern (3/3 items in itemize start with bold labels). | FIX: Convert this bullet list into cohesive academic prose.
+- examples/ai_slop_paper.tex:21 [WARNING] [LX001] (Introduction) AI bold-lead bullet pattern (3/3 items in itemize start with bold labels). | FIX: Convert this bullet list into cohesive academic prose (keep bullets only for genuine enumerations).
 - examples/ai_slop_paper.tex:23 [WARNING] [CG001] (Introduction) Code symbol "hyper_quantum_sync()" not found in provided --code files. | FIX: Verify the identifier name against your source code or add it to ignore_terms if external.
-NEXT_ACTION: Fix all ERROR issues first, then reduce WARNINGs until SCORE >= 85 and errors=0. Re-run `englisheslint check` to verify.
+...
+NEXT_ACTION: Fix all ERROR issues first, then reduce WARNINGs until AI_PATTERNS >= 90, CLARITY >= 80, and errors=0. Re-run `englisheslint check` to verify.
 ```
 
 ---
@@ -148,21 +153,34 @@ Or check only the lines changed since a branch or commit:
 englisheslint check paper/ --diff main
 ```
 
-With either option, the score counts only the issues that are shown.
+With either option, the scores count only the issues that are shown.
+
+### 6. Share a readable report
+
+```bash
+englisheslint check paper.tex --format html -o report.html
+```
+
+The page shows the text without LaTeX markup, marks each issue, and works offline.
 
 ---
 
-## The 29 Rules
+## The 34 Rules
+
+Rules marked **AI** count toward the AI-pattern score. All others count toward the clarity score.
 
 | Category | Rule IDs | What They Catch |
 | --- | --- | --- |
-| **Lexical & AI Slop** | `AI001`–`AI006`, `AC001` | AI clichés (*delve, tapestry, pivotal role*), generic warm-up openings, weak hedges (*"It is worth noting that"*), zombie nouns (*"conduct an evaluation of"*), inflated C2 words (*utilize, leverage, elucidate*), marketing hype, informal contractions. |
-| **Structural Patterns** | `ST001`–`ST006` | Formulaic contrasts (*"It is not just X, it is Y"*), empty rule-of-three buzzword lists, em-dash overuse, stacked transitions (*Furthermore / Moreover*), passive voice clusters, robotic AI conclusions. |
-| **Readability & Rhythm** | `RD001`–`RD008` | Long sentences, monotonous sentence rhythm (low burstiness), paragraph walls of text, Flesch-Kincaid Grade ceiling, clause nesting, **semicolon chaining**, **parenthetical overload**, **stat-dumping** ("table-in-a-sentence"). |
-| **LaTeX Hygiene** | `LX001`–`LX004` | `\item \textbf{Label:}` AI bullet syndrome, bullet-dominated prose, vague literature claims without `\cite{}`, straight quotes and leaked Markdown `**bold**` in `.tex`. |
-| **Section Discipline** | `SC001`–`SC002` | Abstract word limits and no-citation rule; Abstract–Conclusion echo detection. |
+| **AI Patterns (AI)** | `AI001`, `AI002`, `AI007`, `ST001`, `ST002`, `ST006`, `LX001`, `RD002` | AI clichés (*delve, tapestry, pivotal role*), generic openings, **stock phrases stacked close together**, formulaic contrasts, buzzword triads, robotic conclusions, `\item \textbf{Label:}` lists, uniform sentence rhythm. |
+| **Word Choice** | `AI003`–`AI006`, `AC001`, `AC002` | Wordy fillers (*"It is worth noting that"*), zombie nouns (*"conduct an evaluation of"*), inflated words (*utilize, leverage, elucidate*), hype, contractions, acronyms never spelled out. |
+| **Sentence Flow** | `ST003`–`ST005` | Em-dash overuse, stacked transitions (*Furthermore / Moreover*), passive voice clusters. |
+| **Readability** | `RD001`, `RD003`–`RD008` | Long sentences, walls of text, reading grade, clause nesting, semicolon chaining, parenthetical overload, stat-dumping ("table-in-a-sentence"). |
+| **LaTeX and References** | `LX002`–`LX007` | Bullet-dominated prose, vague claims without `\cite{}`, leaked Markdown, **undefined `\ref`**, **uncited figures and tables**, **`\cite` keys missing from the bibliography**. |
+| **Section Discipline** | `SC001`–`SC002` | Abstract length and citations, Abstract–Conclusion echo. |
 | **Project Terms** | `CB001` | Phrases from your own `custom_banlist`. |
-| **Code Grounding** | `CG001` | Hallucinated function/class names in `\texttt{...}` and ungrounded Methodology sections when `--code` is provided. |
+| **Code Grounding** | `CG001` | Hallucinated function or class names in `\texttt{...}` and ungrounded Methodology sections when `--code` is provided. |
+
+The reference checks need the whole document, so they are skipped for single chapters and when an `\input` file is missing.
 
 Inspect any rule from the terminal:
 
@@ -176,17 +194,21 @@ englisheslint rules --id RD008
 
 ## Profiles & Configuration
 
-| Profile | Best For | Target Sentence Len | Max FK Grade | Contractions |
+| Profile | Best For | Sentence Limit | Max FK Grade | Minimum AI / Clarity |
 | --- | --- | :---: | :---: | :---: |
-| `academic-clear` *(default)* | Journal papers, IEEE/ACM, theses | `<= 28 words` | `15.5` | Forbidden |
-| `academic-simple` | University essays, accessible ESL academic prose | `<= 22 words` | `12.5` | Forbidden |
-| `report-tech` | Lab reports, engineering & code documentation | `<= 26 words` | `14.5` | Allowed |
+| `academic-clear` *(default)* | Journal papers, IEEE/ACM, theses | 32 words | 16.5 | 90 / 80 |
+| `academic-strict` | Text that an agent rewrites until it is very easy to read | 28 words, error over 40 | 15.5 | 90 / 85 |
+| `academic-simple` | University essays, accessible ESL academic prose | 22 words | 12.5 | 90 / 85 |
+| `report-tech` | Lab reports, engineering and code documentation | 26 words | 14.5 | 90 / 82 |
+
+Contractions are allowed only in `report-tech`. The default limits sit near or above the 90th percentile of human papers.
 
 Customize per repository with `.englisheslint.yml`:
 
 ```yaml
 profile: academic-clear
-min_score: 85
+min_ai_score: 90
+min_clarity_score: 80      # or min_score to set both
 fail_on_errors: true
 
 rules:
@@ -222,34 +244,31 @@ In Markdown, write `<!-- englisheslint-disable-next-line AI001 -->`. A comment w
 
 ---
 
-## False Positives
+## How Reliable Is It?
 
-We ran the default profile on arXiv papers from January 2018, before LLM writing tools existed. These are the results on 29 papers that were not used to adjust the rules:
+We measured the rules on texts that were not used to adjust them:
 
-| Rules | Human papers flagged |
-| --- | ---: |
-| AI contrasts, buzzword triads, AI conclusions (`ST001`, `ST002`, `ST006`) | 0% |
-| Generic openings (`AI002`) | 3% |
-| AI clichés and bold-lead bullets (`AI001`, `LX001`) | 7% each |
-| Inflated words (`AI005`) | 66% |
-| Wordy fillers (`AI003`) | 93% |
-| Long sentences (`RD001`) | 100% |
+| Text | At least one AI pattern | Fails the AI-pattern gate |
+| --- | ---: | ---: |
+| 296 human abstracts | 8% | 2% |
+| About 1,770 abstracts by 6 AI models, on the same titles | 45–89% | 12–73% |
 
-The two kinds of rules mean different things:
+- **Human papers pass.** Of 29 full arXiv papers from January 2018, 24 pass the default profile. Version 0.2.0 passed 1.
+- **Many AI texts pass too.** The gate stops 42% of the AI abstracts on average.
+- **Asking the AI to sound human did not help it.** Two small local models failed the gate in 58% of 60 texts, with or without that request. Larger models were not tested.
+- **Newer models may pass more often.** The abstracts come from 2022–2023 models.
 
-- **AI-pattern rules** rarely fire on human prose.
-- **Clarity rules** fire on most published papers, because they set a stricter standard than journals do. Only 1 of the 29 papers passed the default gate, and the median score was 63.
+Treat a low AI-pattern score as a list of phrases to rewrite. It is **not proof of who wrote a text**, so do not use EnglishEslint to accuse anyone of using AI.
 
-A low score therefore means "hard to read", not "written by AI". Do not use EnglishEslint to accuse anyone of using AI. For an existing paper, start with `--baseline` or `--diff`.
-
-The sample is small, and we have not measured how many AI-written papers the rules catch. See the [full table and method](benchmarks/RESULTS.md).
+Tables, method, and limitations are in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
 
 ---
 
 ## CLI Reference
 
 ```bash
-englisheslint check <paths...> [--profile P] [--code SRC] [--format text|agent|json|github] [--sections] [--stdin]
+englisheslint check <paths...> [--profile P] [--code SRC] [--format text|agent|json|github|html] [-o FILE]
+                    [--sections] [--stdin] [--min-score N | --min-ai-score N --min-clarity-score N]
                     [--fix | --fix-dry-run] [--baseline FILE | --write-baseline FILE] [--diff REF] [--no-follow]
 englisheslint init [--dir .] [--profile P] [--claude-hook] [--force]
 englisheslint rules [--category CAT] [--id RULE_ID]
@@ -276,7 +295,7 @@ Exit codes: `0` passed, `1` failed the quality gate, `2` usage or configuration 
 ```yaml
 repos:
   - repo: https://github.com/medeirosdev/EnglishEslint
-    rev: v0.2.0
+    rev: v0.3.0
     hooks:
       - id: englisheslint      # or englisheslint-fix
         files: ^paper/

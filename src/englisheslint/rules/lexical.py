@@ -14,6 +14,7 @@ from englisheslint.lexicons.academic_data import (
     INFLATED_WORDS,
     INFORMAL_PHRASES,
     LEGITIMATE_CONTEXTS,
+    OVERUSED_BY_AI,
     WEAK_HEDGES,
     ZOMBIE_NOUNS,
 )
@@ -103,6 +104,7 @@ def _scan_phrase_patterns(
 class AIClicheRule(BaseRule):
     meta = RuleMeta(
         id="AI001",
+        ai_pattern=True,
         name="ai-cliche-vocabulary",
         category="lexical",
         default_severity=Severity.ERROR,
@@ -158,6 +160,7 @@ class CustomBanlistRule(BaseRule):
 class AIOpeningRule(BaseRule):
     meta = RuleMeta(
         id="AI002",
+        ai_pattern=True,
         name="generic-ai-opening",
         category="lexical",
         default_severity=Severity.ERROR,
@@ -196,6 +199,79 @@ class AIOpeningRule(BaseRule):
                         )
                     )
                     break
+        return issues
+
+
+_OVERUSED_PATTERNS = [
+    (name, re.compile(rf"(?<!\w)(?:{pattern})(?!\w)", re.IGNORECASE), suggestion)
+    for name, pattern, suggestion in OVERUSED_BY_AI
+]
+
+
+class OverusedPhrasingRule(BaseRule):
+    meta = RuleMeta(
+        id="AI007",
+        name="stacked-ai-phrasing",
+        ai_pattern=True,
+        category="lexical",
+        default_severity=Severity.WARNING,
+        description="Flags stock phrases that AI overuses when several occur close together.",
+        why="Each phrase is normal on its own. Two or more within 200 words are about ten times as common in AI "
+        "abstracts as in human ones.",
+        example_bad="This novel approach to caching provides valuable insights and has important implications.",
+        example_good="The cache policy cuts p99 latency by 31%, so smaller clusters can meet the same target.",
+    )
+
+    WINDOW_WORDS = 200
+    MIN_DISTINCT = 2
+    ERROR_DISTINCT = 3
+
+    def check(
+        self,
+        doc: Document,
+        config: LintConfig,
+        severity: Severity,
+        code_inventory: CodeInventory | None = None,
+    ) -> list[Issue]:
+        issues: list[Issue] = []
+        for section in doc.sections:
+            hits = []  # (word position, name, sentence, match, suggestion)
+            position = 0
+            for sentence in section.sentences:
+                for name, regex, suggestion in _OVERUSED_PATTERNS:
+                    if name in config.ignore_terms:
+                        continue
+                    m = regex.search(sentence.text)
+                    if m and not doc.is_code(sentence.offsets[m.start()]):
+                        hits.append((position, name, sentence, m, suggestion))
+                position += sentence.word_count
+
+            # The size of the largest group of distinct phrases that each hit belongs to
+            size = [0] * len(hits)
+            for first in range(len(hits)):
+                group = [i for i in range(first, len(hits)) if hits[i][0] - hits[first][0] <= self.WINDOW_WORDS]
+                distinct = len({hits[i][1] for i in group})
+                for i in group:
+                    size[i] = max(size[i], distinct)
+
+            for (_, _, sentence, m, suggestion), distinct in zip(hits, size):
+                if distinct < self.MIN_DISTINCT:
+                    continue
+                stacked = distinct >= self.ERROR_DISTINCT and severity is Severity.WARNING
+                issues.append(
+                    Issue(
+                        rule_id=self.meta.id,
+                        severity=Severity.ERROR if stacked else severity,
+                        line=sentence.line,
+                        offset=sentence.offsets[m.start()],
+                        end_line=sentence.end_line,
+                        section=sentence.section,
+                        match=m.group(0),
+                        message=f'Stock AI phrasing, {distinct} such phrases close together: "{m.group(0)}"',
+                        suggestion=f"Prefer: {suggestion}",
+                        excerpt=make_excerpt(sentence.text),
+                    )
+                )
         return issues
 
 

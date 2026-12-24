@@ -12,8 +12,8 @@ def _ids(text: str, fmt: str = "latex", profile: str = "academic-clear", code_pa
     return {i.rule_id for i in report.issues}
 
 
-def test_registry_has_all_29_rules():
-    assert len(ALL_RULES) == 29
+def test_registry_has_all_34_rules():
+    assert len(ALL_RULES) == 34
 
 
 def test_lexical_rules_ai001_to_ai006_and_ac001():
@@ -70,7 +70,8 @@ def test_readability_rules_rd001_to_rd005():
         r"across every active worker queue before estimating memory pressure and adjusting the "
         r"next scheduling window so that memory usage remains bounded under peak traffic."
     )
-    assert "RD001" in _ids(long_sent)
+    assert "RD001" in _ids(long_sent, profile="academic-strict")
+    assert "RD001" not in _ids(long_sent)
 
     # RD002: Low burstiness (6 uniform ~16-word sentences -> std near 0)
     uniform = r"\section{Method} " + " ".join(

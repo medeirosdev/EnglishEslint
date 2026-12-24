@@ -39,7 +39,7 @@ class LongSentenceRule(BaseRule):
         issues: list[Issue] = []
         for s in doc.sentences:
             wc = s.word_count
-            if wc > config.error_sentence_words:
+            if 0 < config.error_sentence_words < wc:
                 eff_sev = Severity.ERROR if severity != Severity.INFO else Severity.WARNING
                 issues.append(
                     Issue(
@@ -74,6 +74,7 @@ class LongSentenceRule(BaseRule):
 class LowBurstinessRule(BaseRule):
     meta = RuleMeta(
         id="RD002",
+        ai_pattern=True,
         name="monotonous-sentence-rhythm",
         category="readability",
         default_severity=Severity.WARNING,

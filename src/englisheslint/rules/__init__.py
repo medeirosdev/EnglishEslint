@@ -17,6 +17,7 @@ from englisheslint.rules.lexical import (
     CustomBanlistRule,
     EmptyIntensifierRule,
     InflatedVocabRule,
+    OverusedPhrasingRule,
     WeakHedgeRule,
     ZombieNounRule,
 )
@@ -29,6 +30,12 @@ from englisheslint.rules.readability import (
     SemicolonChainingRule,
     StatDumpingRule,
     WallOfTextRule,
+)
+from englisheslint.rules.reference_rules import (
+    MissingBibEntryRule,
+    UncitedFloatRule,
+    UndefinedAcronymRule,
+    UndefinedReferenceRule,
 )
 from englisheslint.rules.section_rules import (
     AbstractConclusionEchoRule,
@@ -52,7 +59,9 @@ ALL_RULES: tuple[BaseRule, ...] = (
     ZombieNounRule(),
     InflatedVocabRule(),
     EmptyIntensifierRule(),
+    OverusedPhrasingRule(),
     AcademicRegisterRule(),
+    UndefinedAcronymRule(),
     # Structural AI Patterns
     FormulaicContrastRule(),
     EmptyTriadRule(),
@@ -74,6 +83,9 @@ ALL_RULES: tuple[BaseRule, ...] = (
     ExcessiveBulletListsRule(),
     UngroundedCitationRule(),
     LatexTypographyHygieneRule(),
+    UndefinedReferenceRule(),
+    UncitedFloatRule(),
+    MissingBibEntryRule(),
     # Section-Aware Rules
     AbstractDisciplineRule(),
     AbstractConclusionEchoRule(),

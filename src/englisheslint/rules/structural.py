@@ -48,6 +48,7 @@ def _is_passive_sentence(text: str) -> bool:
 class FormulaicContrastRule(BaseRule):
     meta = RuleMeta(
         id="ST001",
+        ai_pattern=True,
         name="formulaic-ai-contrast",
         category="structural",
         default_severity=Severity.ERROR,
@@ -88,6 +89,7 @@ class FormulaicContrastRule(BaseRule):
 class EmptyTriadRule(BaseRule):
     meta = RuleMeta(
         id="ST002",
+        ai_pattern=True,
         name="empty-rule-of-three",
         category="structural",
         default_severity=Severity.WARNING,
@@ -347,6 +349,7 @@ class PassiveClusterRule(BaseRule):
 class FormulaicConclusionRule(BaseRule):
     meta = RuleMeta(
         id="ST006",
+        ai_pattern=True,
         name="formulaic-ai-conclusion",
         category="structural",
         default_severity=Severity.WARNING,

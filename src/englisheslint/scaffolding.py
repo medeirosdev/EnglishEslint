@@ -8,11 +8,12 @@ from pathlib import Path
 from englisheslint.config import PROFILES
 
 DEFAULT_CONFIG_YAML = """# EnglishEslint configuration
-# Profiles: academic-clear | academic-simple | report-tech
+# Profiles: academic-clear | academic-strict | academic-simple | report-tech
 profile: {profile}
 
 # Every profile setting can be overridden (see `englisheslint profiles`)
-# min_score: {min_score}
+# min_ai_score: {min_ai_score}
+# min_clarity_score: {min_clarity_score}
 # fail_on_errors: true
 
 # Override individual rule severities: off | info | warning | error
@@ -20,7 +21,6 @@ rules:
   AI001: error
   AI002: error
   ST001: error
-  LX001: error
 
 # Project-specific banned phrases, reported as CB001 (optional)
 custom_banlist:
@@ -38,12 +38,12 @@ All academic prose (`.tex`, `.md`, reports, papers) in this repository must read
 
 ### The 10 Laws of Clear Academic Writing
 1. **Lead with the problem (No throat-clearing).** Never open with *"In today's rapidly evolving landscape..."* or *"In recent years, X has emerged as..."*.
-2. **Ban AI clichés.** Never use *delve, tapestry, pivotal role, underscores the importance, serves as a testament, myriad, plethora, intricate interplay, harness the potential, paves the way, leverage, holistic, multifaceted, seamless*.
+2. **Ban AI clichés.** Never use *delve, tapestry, pivotal role, underscores the importance, serves as a testament, myriad, plethora, intricate interplay, harness the potential, holistic, multifaceted, seamless*. Do not stack stock phrases such as *novel approach, valuable insights, important implications, utilizes, leverages*.
 3. **Kill zombie nouns.** Prefer direct verbs (*evaluate, analyze, compare, improve, reduce*) over bloated phrases (*conduct an evaluation of, achieve an improvement in*).
 4. **Use plain academic words.** Prefer *use* over *utilize*, *explain* over *elucidate*, *improve* over *ameliorate*, *begin* over *commence*, *main* over *predominant*.
 5. **No formulaic AI contrasts or triads.** Avoid *"It is not just X, it is Y"*, *"Not only does X..., it also..."*, and empty 3-adjective praise (*"robust, scalable, and efficient"*).
 6. **Write connected paragraphs, not bold-lead bullets.** Avoid `\\item \\textbf{Label:} ...` lists in academic prose.
-7. **Control sentence length and rhythm.** Target <= 25 words per sentence on average, split sentences > 28 words, and mix short anchor sentences (8-12 words) with medium explanations (18-24 words).
+7. **Control sentence length and rhythm.** Average at most 25 words per sentence, split sentences over 32 words, and mix short anchor sentences (8-12 words) with medium explanations (18-24 words).
 8. **Ground claims in evidence and code.** Never write *"Recent studies show..."* without `\\cite{...}`. When explaining an implementation, reference real function/class names from the codebase.
 9. **Cut empty signposts and hype.** Delete *"It is worth noting that"*, *"It is important to highlight that"*, and promotional adverbs (*dramatically, seamlessly, revolutionary, groundbreaking*).
 10. **Keep Conclusions distinct from Abstracts.** Synthesize implications, limitations, and concrete next steps instead of paraphrasing the Abstract.
@@ -58,7 +58,7 @@ englisheslint check <file> --format agent
 Do **not** consider the writing task complete until:
 - `RESULT: PASS`
 - `errors=0`
-- `SCORE >= 85` (or the threshold in `.englisheslint.yml`)
+- `AI_PATTERNS` and `CLARITY` both reach the minimum shown in the output
 
 Fix every reported line directly rather than softening the config or adding `englisheslint-disable` comments.
 <!-- ENGLISHESLINT:END -->
@@ -97,7 +97,7 @@ Use this skill whenever writing, editing, or reviewing academic papers (`.tex`),
 
 4. **Iterate until PASS:**
    - Fix every `[ERROR]` first, then address `[WARNING]` items line by line.
-   - Re-run `englisheslint check` after edits until `RESULT: PASS` (`errors=0` and `SCORE >= target`).
+   - Re-run `englisheslint check` after edits until `RESULT: PASS` (`errors=0` and both scores at their minimum).
    - `englisheslint check <file> --fix` applies the safe word-level replacements for you.
    - Never disable rules, add `englisheslint-disable` comments, or write a baseline to bypass failures unless the user explicitly asks to change `.englisheslint.yml`.
 """
@@ -197,7 +197,7 @@ def scaffold_project(
     project_dir.mkdir(parents=True, exist_ok=True)
 
     cfg_path = project_dir / ".englisheslint.yml"
-    status = _write_if_needed(cfg_path, DEFAULT_CONFIG_YAML.format(profile=profile, min_score=PROFILES[profile]["min_score"]), force=force)
+    status = _write_if_needed(cfg_path, DEFAULT_CONFIG_YAML.format(profile=profile, **{k: PROFILES[profile][k] for k in ("min_ai_score", "min_clarity_score")}), force=force)
     results.append((str(cfg_path), status))
 
     claude_md = project_dir / "CLAUDE.md"

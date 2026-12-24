@@ -7,6 +7,7 @@ from pathlib import Path
 from englisheslint.models import Document
 from englisheslint.parsers.code import extract_code_inventory
 from englisheslint.parsers.latex import parse_latex
+from englisheslint.parsers.references import collect_references
 from englisheslint.parsers.text import parse_text
 from englisheslint.source import SourceFile, expand_inputs
 
@@ -45,13 +46,23 @@ def parse_file(source: SourceFile, doc_format: str | None = None, follow_inputs:
         file_idx, file_line, _ = expanded.line_map[int(line) - 1]
         doc.warnings[n] = f"{expanded.files[file_idx].path}:{file_line}:{rest}"
     doc.warnings = expanded.warnings + doc.warnings
+    doc.references = collect_references(
+        expanded.text, source.path, complete=follow_inputs and not expanded.warnings, read_bibliography=True
+    )
+    if doc.references:
+        doc.warnings.extend(
+            f"{source.path}: bibliography file not found: {name}" for name in doc.references.missing_bibliographies
+        )
     return doc
 
 
 def parse_document(text: str, path: str = "<string>", doc_format: str | None = None) -> Document:
     fmt = doc_format or detect_format(path, text)
     if fmt == "latex":
-        return parse_latex(text, path=path)
+        doc = parse_latex(text, path=path)
+        complete = r"\input" not in text and r"\include{" not in text
+        doc.references = collect_references(text, path, complete=complete, read_bibliography=False)
+        return doc
     return parse_text(text, path=path, doc_format=fmt)
 
 

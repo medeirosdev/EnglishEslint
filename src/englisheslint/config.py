@@ -14,21 +14,22 @@ from englisheslint.models import Severity
 @dataclass
 class LintConfig:
     profile: str = "academic-clear"
-    min_score: int = 85
+    min_ai_score: int = 90
+    min_clarity_score: int = 80
     fail_on_errors: bool = True
-    max_sentence_words: int = 28
-    error_sentence_words: int = 40
-    max_paragraph_words: int = 150
+    max_sentence_words: int = 32
+    error_sentence_words: int = 0  # 0 = never an error
+    max_paragraph_words: int = 165
     max_paragraph_sentences: int = 8
-    max_fk_grade: float = 15.5
+    max_fk_grade: float = 16.5
     min_burstiness_std: float = 3.8
-    max_commas_per_sentence: int = 4
+    max_commas_per_sentence: int = 5
     max_em_dashes_per_paragraph: int = 1
     max_em_dashes_per_500_words: int = 2
     max_consecutive_passive: int = 3
     max_consecutive_transitions: int = 2
-    abstract_min_words: int = 80
-    abstract_max_words: int = 250
+    abstract_min_words: int = 60
+    abstract_max_words: int = 300
     allow_contractions: bool = False
     allow_heavy_lists: bool = False
     allow_abstract_citations: bool = False
@@ -36,6 +37,14 @@ class LintConfig:
     rule_overrides: dict[str, str] = field(default_factory=dict)  # rule_id -> off|info|warning|error
     custom_banlist: dict[str, str] = field(default_factory=dict)  # phrase -> suggestion
     ignore_terms: set[str] = field(default_factory=set)
+
+    @property
+    def min_score(self) -> int:
+        return min(self.min_ai_score, self.min_clarity_score)
+
+    @min_score.setter
+    def min_score(self, value: int) -> None:
+        self.min_ai_score = self.min_clarity_score = value
 
     def is_rule_enabled(self, rule_id: str) -> bool:
         return self.resolve_severity(rule_id, Severity.INFO) is not None
@@ -64,9 +73,35 @@ _SEVERITIES: dict[str, Severity | None] = {
 }
 
 PROFILES: dict[str, dict] = {
+    # Limits sit near or above the 90th percentile of human papers (see benchmarks/RESULTS.md)
     "academic-clear": {
         "profile": "academic-clear",
-        "min_score": 85,
+        "min_ai_score": 90,
+        "min_clarity_score": 80,
+        "fail_on_errors": True,
+        "max_sentence_words": 32,
+        "error_sentence_words": 0,
+        "max_paragraph_words": 165,
+        "max_paragraph_sentences": 8,
+        "max_fk_grade": 16.5,
+        "min_burstiness_std": 3.8,
+        "max_commas_per_sentence": 5,
+        "max_em_dashes_per_paragraph": 1,
+        "max_em_dashes_per_500_words": 2,
+        "max_consecutive_passive": 3,
+        "max_consecutive_transitions": 2,
+        "abstract_min_words": 60,
+        "abstract_max_words": 300,
+        "allow_contractions": False,
+        "allow_heavy_lists": False,
+        "allow_abstract_citations": False,
+        "max_abstract_conclusion_overlap": 0.50,
+    },
+    # Stricter than most published papers; meant for text that will be rewritten until it passes
+    "academic-strict": {
+        "profile": "academic-strict",
+        "min_ai_score": 90,
+        "min_clarity_score": 85,
         "fail_on_errors": True,
         "max_sentence_words": 28,
         "error_sentence_words": 40,
@@ -88,7 +123,8 @@ PROFILES: dict[str, dict] = {
     },
     "academic-simple": {
         "profile": "academic-simple",
-        "min_score": 85,
+        "min_ai_score": 90,
+        "min_clarity_score": 85,
         "fail_on_errors": True,
         "max_sentence_words": 22,
         "error_sentence_words": 32,
@@ -110,7 +146,8 @@ PROFILES: dict[str, dict] = {
     },
     "report-tech": {
         "profile": "report-tech",
-        "min_score": 82,
+        "min_ai_score": 90,
+        "min_clarity_score": 82,
         "fail_on_errors": True,
         "max_sentence_words": 26,
         "error_sentence_words": 38,
@@ -260,7 +297,7 @@ def _validate(raw: dict) -> list[str]:
 
     problems: list[str] = []
     settings = PROFILES["academic-clear"]
-    known = [*settings, "rules", "custom_banlist", "ignore_terms"]
+    known = [*settings, "min_score", "rules", "custom_banlist", "ignore_terms"]
     for key, value in raw.items():
         if key not in known:
             problems.append(f"unknown setting '{key}'{_hint(str(key), known)}")
@@ -268,8 +305,8 @@ def _validate(raw: dict) -> list[str]:
             if value not in PROFILES:
                 valid = ", ".join(sorted(PROFILES))
                 problems.append(f"unknown profile '{value}'; available: {valid}{_hint(str(value), PROFILES)}")
-        elif key in settings:
-            if isinstance(settings[key], bool):
+        elif key in settings or key == "min_score":
+            if isinstance(settings.get(key), bool):
                 if not isinstance(value, bool):
                     problems.append(f"'{key}' must be true or false, not '{value}'")
             elif isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value < float("inf"):
@@ -316,6 +353,8 @@ def load_config(
             raise ConfigError(f"Invalid config {path}:" + "".join(f"\n  - {p}" for p in problems))
 
     cfg = get_profile(profile_override or raw.get("profile", "academic-clear"))
+    if "min_score" in raw:  # shorthand for both scores
+        cfg.min_score = raw["min_score"]
     for name in PROFILES["academic-clear"]:
         if name in raw and name != "profile":
             setattr(cfg, name, raw[name])
