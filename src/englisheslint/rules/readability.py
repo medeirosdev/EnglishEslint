@@ -13,6 +13,8 @@ _SUBORDINATOR_RE = re.compile(
     r"\b(?:which|whereby|wherein|although|whereas|however|nevertheless|nonetheless|furthermore|moreover)\b",
     re.IGNORECASE,
 )
+_NUMBER_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)?%?")
+_PAREN_GROUP_RE = re.compile(r"\([^()]*\)")
 
 
 class LongSentenceRule(BaseRule):
@@ -240,6 +242,162 @@ class ClauseOverloadRule(BaseRule):
                         section=s.section,
                         message=f"Heavy clause nesting ({commas} commas, {subords} subordinators in {s.word_count} words).",
                         suggestion="Flatten nested clauses or split into two direct sentences.",
+                        excerpt=make_excerpt(s.text),
+                    )
+                )
+        return issues
+
+
+class SemicolonChainingRule(BaseRule):
+    meta = RuleMeta(
+        id="RD006",
+        name="semicolon-chaining",
+        category="readability",
+        default_severity=Severity.WARNING,
+        description="Flags sentences glued together with multiple semicolons instead of clean periods.",
+        why="Chaining 3+ independent clauses with semicolons compresses text for page limits at the expense of human comprehension.",
+        example_bad="Method A caught 70%; method B caught 52%; neither difference was significant after correction.",
+        example_good="Method A caught 70% and method B caught 52%. Neither difference was significant after correction.",
+    )
+
+    def check(
+        self,
+        doc: Document,
+        config: LintConfig,
+        severity: Severity,
+        code_inventory: CodeInventory | None = None,
+    ) -> list[Issue]:
+        issues: list[Issue] = []
+        for s in doc.sentences:
+            semicolons = s.text.count(";")
+            if semicolons >= 2 or (semicolons == 1 and s.word_count > config.max_sentence_words + 6):
+                issues.append(
+                    Issue(
+                        rule_id=self.meta.id,
+                        severity=severity,
+                        line=s.line,
+                        end_line=s.end_line,
+                        section=s.section,
+                        message=f"Semicolon chaining ({semicolons} semicolon(s) in a {s.word_count}-word sentence).",
+                        suggestion="Replace semicolons with periods so each claim stands as its own crisp sentence.",
+                        excerpt=make_excerpt(s.text),
+                    )
+                )
+        return issues
+
+
+def _has_nested_parens(text: str) -> bool:
+    depth = 0
+    for ch in text:
+        if ch == "(":
+            depth += 1
+            if depth >= 2:
+                return True
+        elif ch == ")" and depth > 0:
+            depth -= 1
+    return False
+
+
+class ParentheticalOverloadRule(BaseRule):
+    meta = RuleMeta(
+        id="RD007",
+        name="parenthetical-overload",
+        category="readability",
+        default_severity=Severity.WARNING,
+        description="Flags nested parentheses, stacked parentheticals, or bloated (>18-word) parenthetical asides.",
+        why="Long or nested parentheticals force readers to hold an interrupted main clause in memory while parsing side details.",
+        example_bad="The agent (running in a sandbox with model A at low effort (November 2026) and no network) edited files.",
+        example_good="The sandboxed agent edited files using model A at low effort. We disabled network access in all runs.",
+    )
+
+    def check(
+        self,
+        doc: Document,
+        config: LintConfig,
+        severity: Severity,
+        code_inventory: CodeInventory | None = None,
+    ) -> list[Issue]:
+        issues: list[Issue] = []
+        for s in doc.sentences:
+            if "(" not in s.text:
+                continue
+            nested = _has_nested_parens(s.text)
+            groups = _PAREN_GROUP_RE.findall(s.text)
+            longest_words = max((len(g.split()) for g in groups), default=0)
+            if nested:
+                issues.append(
+                    Issue(
+                        rule_id=self.meta.id,
+                        severity=severity,
+                        line=s.line,
+                        end_line=s.end_line,
+                        section=s.section,
+                        message="Nested parentheses detected inside a single sentence.",
+                        suggestion="Unpack nested parenthetical details into a separate sentence or table footnote.",
+                        excerpt=make_excerpt(s.text),
+                    )
+                )
+            elif longest_words >= 18:
+                issues.append(
+                    Issue(
+                        rule_id=self.meta.id,
+                        severity=severity,
+                        line=s.line,
+                        end_line=s.end_line,
+                        section=s.section,
+                        message=f"Long parenthetical aside ({longest_words} words inside parentheses).",
+                        suggestion="Move this aside into its own follow-up sentence so the main clause reads cleanly.",
+                        excerpt=make_excerpt(s.text),
+                    )
+                )
+            elif len(groups) >= 3:
+                issues.append(
+                    Issue(
+                        rule_id=self.meta.id,
+                        severity=severity,
+                        line=s.line,
+                        end_line=s.end_line,
+                        section=s.section,
+                        message=f"Stacked parentheticals ({len(groups)} parenthetical blocks in one sentence).",
+                        suggestion="Reduce inline asides to at most one per sentence or move details to a table.",
+                        excerpt=make_excerpt(s.text),
+                    )
+                )
+        return issues
+
+
+class StatDumpingRule(BaseRule):
+    meta = RuleMeta(
+        id="RD008",
+        name="stat-dumping-in-prose",
+        category="readability",
+        default_severity=Severity.WARNING,
+        description="Flags single prose sentences overloaded with 5+ numeric values, percentages, or statistics.",
+        why="Packing a whole results table into one prose sentence makes papers exhausting to read. Put numbers in tables and state the takeaway in prose.",
+        example_bad="Method A got 72% vs 51% on set 1, 68% vs 44% on set 2, and 61% vs 58% on set 3 (p=0.14).",
+        example_good="Method A beat coverage across all three sets (Table 1), with the largest gain on new-code mutants (68% vs. 44%).",
+    )
+
+    def check(
+        self,
+        doc: Document,
+        config: LintConfig,
+        severity: Severity,
+        code_inventory: CodeInventory | None = None,
+    ) -> list[Issue]:
+        issues: list[Issue] = []
+        for s in doc.sentences:
+            nums = _NUMBER_TOKEN_RE.findall(s.text)
+            if len(nums) >= 6:
+                issues.append(
+                    Issue(
+                        rule_id=self.meta.id,
+                        severity=severity,
+                        line=s.line,
+                        end_line=s.end_line,
+                        section=s.section,
+                        message=f"Table-in-a-sentence: {len(nums)} numeric values packed into one sentence.",
+                        suggestion="Keep full statistics in a table and report only the 1-2 headline numbers in this sentence.",
                         excerpt=make_excerpt(s.text),
                     )
                 )

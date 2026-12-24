@@ -12,8 +12,8 @@ def _ids(text: str, fmt: str = "latex", profile: str = "academic-clear", code_pa
     return {i.rule_id for i in report.issues}
 
 
-def test_registry_has_all_25_rules():
-    assert len(ALL_RULES) == 25
+def test_registry_has_all_28_rules():
+    assert len(ALL_RULES) == 28
 
 
 def test_lexical_rules_ai001_to_ai006_and_ac001():
@@ -103,12 +103,27 @@ def test_readability_rules_rd001_to_rd005():
     )
     assert "RD004" in _ids(dense, profile="academic-simple")
 
-    # RD005: Clause overload (4+ commas in >= 18 words)
+    # RD005: Clause overload (4+ commas in >= 14 words)
     clause_heavy = (
         r"\section{Method} The scheduler, which runs locally, although simple, however, "
         r"handles bursty traffic, when configured properly, across nodes."
     )
     assert "RD005" in _ids(clause_heavy)
+
+    # RD006: Semicolon chaining
+    semi = r"\section{Results} Method A caught 70\%; method B caught 50\%; neither difference was significant."
+    assert "RD006" in _ids(semi)
+
+    # RD007: Parenthetical overload (nested or very long)
+    nested_p = r"\section{Setup} The agent (running model A (version 2) without network) edited files."
+    assert "RD007" in _ids(nested_p)
+
+    # RD008: Stat dumping (6+ numbers in one sentence)
+    stat_dump = (
+        r"\section{Results} Method A caught 72\% vs 51\% on set 1, 68\% vs 44\% on set 2, "
+        r"and 61\% vs 58\% on set 3."
+    )
+    assert "RD008" in _ids(stat_dump)
 
 
 def test_latex_rules_lx001_to_lx004():

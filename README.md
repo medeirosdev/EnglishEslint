@@ -9,10 +9,10 @@ Asking an LLM to "write like a human" rarely works because prompts are soft guid
 ## Features
 
 - **LaTeX-aware parser:** Strips math (`$...$`, `equation`, `align`), `\cite{}`, `\ref{}`, tables, figures, and code blocks while preserving exact `.tex` line numbers. Also supports Markdown and plain text.
-- **25 deterministic academic rules** across 6 categories:
+- **28 deterministic academic rules** across 6 categories:
   - **Lexical (`AI001`–`AI006`, `AC001`):** AI clichés, generic throat-clearing openings, weak hedges, zombie nouns, inflated C2 words, promotional hype, and formal academic register.
   - **Structural (`ST001`–`ST006`):** Formulaic contrasts (*"It is not just X, it is Y"*), empty rule-of-three adjective padding, em-dash overuse, mechanical transition stacking, passive voice clusters, and robotic conclusions.
-  - **Readability & Rhythm (`RD001`–`RD005`):** Long sentences, monotonous sentence length (low burstiness), paragraph walls of text, Flesch-Kincaid Grade ceiling, and clause overload.
+  - **Readability & Rhythm (`RD001`–`RD008`):** Long sentences, monotonous sentence length (low burstiness), paragraph walls of text, Flesch-Kincaid Grade ceiling, clause overload, semicolon chaining, parenthetical overload, and stat-dumping ("table-in-a-sentence").
   - **LaTeX Hygiene (`LX001`–`LX004`):** AI bold-lead bullet syndrome (`\item \textbf{Label:}`), bullet-dominated prose, vague literature claims without `\cite{}`, straight quotes, and leaked Markdown `**bold**`.
   - **Section Discipline (`SC001`–`SC002`):** Abstract length and citation rules, plus Abstract–Conclusion echo detection.
   - **Code Grounding (`CG001`):** Pass `--code ./src` to detect hallucinated function/class names in `\texttt{...}` and verify that Methodology sections reference real code.
@@ -90,7 +90,7 @@ NEXT_ACTION: Fix all ERROR issues first, then reduce WARNINGs until SCORE >= 85 
 | --- | --- |
 | `englisheslint check <paths...>` | Lint `.tex`, `.md`, or `.txt` files or directories (`--profile`, `--code`, `--format text\|agent\|json\|github`, `--sections`, `--stdin`) |
 | `englisheslint init` | Scaffold config, `CLAUDE.md`, `AGENTS.md`, agent skills, and optional `--claude-hook` |
-| `englisheslint rules` | List all 25 rules (filter with `--category` or inspect one with `--id AI001`) |
+| `englisheslint rules` | List all 28 rules (filter with `--category` or inspect one with `--id AI001`) |
 | `englisheslint blueprint [name]` | Print writing guide or starter LaTeX skeleton (`--latex`, `-o main.tex`) |
 | `englisheslint profiles` | Display built-in academic profiles and their thresholds |
 

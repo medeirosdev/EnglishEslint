@@ -23,7 +23,10 @@ from englisheslint.rules.readability import (
     ClauseOverloadRule,
     LongSentenceRule,
     LowBurstinessRule,
+    ParentheticalOverloadRule,
     ReadabilityCeilingRule,
+    SemicolonChainingRule,
+    StatDumpingRule,
     WallOfTextRule,
 )
 from englisheslint.rules.section_rules import (
@@ -61,6 +64,9 @@ ALL_RULES: tuple[BaseRule, ...] = (
     WallOfTextRule(),
     ReadabilityCeilingRule(),
     ClauseOverloadRule(),
+    SemicolonChainingRule(),
+    ParentheticalOverloadRule(),
+    StatDumpingRule(),
     # LaTeX & Academic Hygiene
     BoldLeadListRule(),
     ExcessiveBulletListsRule(),

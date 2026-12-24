@@ -60,6 +60,24 @@ The next sentence starts here.
     assert sents[1].text.startswith("The next sentence")
 
 
+def test_latex_handles_iflong_conditionals_and_data_macros():
+    tex = r"""\begin{document}
+\section{Results}
+\iflong
+On \N{bench/repos} repos, PPR caught \NP{rep/clean/k}{?} regressions.
+\else
+This alternate short branch should be skipped cleanly.
+\fi
+\end{document}
+"""
+    doc = parse_latex(tex, path="cond.tex")
+    assert len(doc.sentences) == 1
+    s = doc.sentences[0]
+    assert "bench/repos" not in s.text
+    assert "alternate short branch" not in s.text
+    assert s.word_count == 7
+
+
 def test_latex_detects_bold_lead_list_items():
     tex = r"""\section{Contributions}
 \begin{itemize}
