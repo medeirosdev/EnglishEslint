@@ -1,365 +1,2285 @@
 {
- "description": "First arXiv submissions of 2018 in 12 categories, always version 1, so every text predates LLM writing assistants. Papers alternate between the tune and test splits.",
+ "description": "arXiv papers, always version 1. Set '2018': first submissions of 2018 in 12 categories. Set '2008-2021': 22 papers per year drawn at random and balanced over subject areas. Every text predates LLM writing assistants.",
  "papers": [
   {
    "id": "1801.00384v1",
    "category": "cs.LG",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00393v1",
    "category": "cs.LG",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00507v1",
    "category": "cs.LG",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00512v1",
    "category": "cs.LG",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00515v1",
    "category": "cs.LG",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00548v1",
    "category": "cs.LG",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00388v1",
    "category": "cs.CL",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00409v1",
    "category": "cs.CL",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00428v1",
    "category": "cs.CL",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00453v1",
    "category": "cs.CL",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00532v1",
    "category": "cs.CL",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00554v1",
    "category": "cs.CL",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00903v1",
    "category": "cs.SE",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.01025v1",
    "category": "cs.SE",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.01275v1",
    "category": "cs.SE",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1802.02971v1",
    "category": "cs.SE",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.08598v1",
    "category": "cs.SE",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.02075v1",
    "category": "cs.SE",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.01037v1",
    "category": "cs.DC",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00540v1",
    "category": "cs.DC",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00742v1",
    "category": "cs.DC",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00837v1",
    "category": "cs.DC",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00936v1",
    "category": "cs.DC",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.01087v1",
    "category": "cs.DC",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00382v1",
    "category": "stat.ME",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00569v1",
    "category": "stat.ME",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00571v1",
    "category": "stat.ME",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00591v1",
    "category": "stat.ME",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00718v1",
    "category": "stat.ME",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00736v1",
    "category": "stat.ME",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00734v1",
    "category": "econ.EM",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00973v1",
    "category": "econ.EM",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.01093v1",
    "category": "econ.EM",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.01792v1",
    "category": "econ.EM",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.01811v1",
    "category": "econ.EM",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.02958v1",
    "category": "econ.EM",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00383v1",
    "category": "physics.soc-ph",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00462v1",
    "category": "physics.soc-ph",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00588v1",
    "category": "physics.soc-ph",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00641v1",
    "category": "physics.soc-ph",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00665v1",
    "category": "physics.soc-ph",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00815v1",
    "category": "physics.soc-ph",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00683v1",
    "category": "q-bio.PE",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00982v1",
    "category": "q-bio.PE",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.01146v1",
    "category": "q-bio.PE",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.01337v1",
    "category": "q-bio.PE",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.01399v1",
    "category": "q-bio.PE",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.01584v1",
    "category": "q-bio.PE",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00378v1",
    "category": "math.CO",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00399v1",
    "category": "math.CO",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00413v1",
    "category": "math.CO",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00416v1",
    "category": "math.CO",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00438v1",
    "category": "math.CO",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00466v1",
    "category": "math.CO",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00681v1",
    "category": "q-fin.ST",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.01777v1",
    "category": "q-fin.ST",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.02205v1",
    "category": "q-fin.ST",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.05770v1",
    "category": "q-fin.ST",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.05295v1",
    "category": "q-fin.ST",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.06373v1",
    "category": "q-fin.ST",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00408v1",
    "category": "astro-ph.GA",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00531v1",
    "category": "astro-ph.GA",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00537v1",
    "category": "astro-ph.GA",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00565v1",
    "category": "astro-ph.GA",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00598v1",
    "category": "astro-ph.GA",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00604v1",
    "category": "astro-ph.GA",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.00418v1",
    "category": "eess.SP",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00484v1",
    "category": "eess.SP",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.03824v1",
    "category": "eess.SP",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.00668v1",
    "category": "eess.SP",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
   },
   {
    "id": "1801.02470v1",
    "category": "eess.SP",
-   "split": "tune"
+   "split": "tune",
+   "set": "2018"
   },
   {
    "id": "1801.02471v1",
    "category": "eess.SP",
-   "split": "test"
+   "split": "test",
+   "set": "2018"
+  },
+  {
+   "id": "0803.3621v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0811.0464v1",
+   "category": "cond-mat.dis-nn",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0803.1328v1",
+   "category": "math.RT",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0807.4111v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0810.4414v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0805.2936v1",
+   "category": "q-bio.PE",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0810.4365v1",
+   "category": "hep-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0809.4482v1",
+   "category": "astro-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0809.1729v1",
+   "category": "physics.bio-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0809.2720v1",
+   "category": "nlin.SI",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0807.1904v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0808.2326v1",
+   "category": "nucl-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0807.3026v1",
+   "category": "cs.DS",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0809.2842v1",
+   "category": "hep-lat",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0804.0360v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0805.2614v1",
+   "category": "hep-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0809.2878v1",
+   "category": "q-fin.PR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0801.0291v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0803.4158v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0810.1419v1",
+   "category": "math.FA",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0809.1420v1",
+   "category": "cond-mat.str-el",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0810.2690v1",
+   "category": "astro-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0901.1057v1",
+   "category": "cond-mat.str-el",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0904.2752v1",
+   "category": "math.PR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0904.0009v1",
+   "category": "astro-ph.GA",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0911.2362v1",
+   "category": "nlin.CD",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0903.3304v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0908.1769v1",
+   "category": "cs.LG",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0903.0190v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0909.2846v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0904.4003v1",
+   "category": "physics.plasm-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0905.4026v1",
+   "category": "gr-qc",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0906.1705v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0910.0236v1",
+   "category": "q-fin.ST",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0912.2366v1",
+   "category": "q-bio.NC",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0903.1468v1",
+   "category": "stat.ML",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0911.4306v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0908.4066v1",
+   "category": "hep-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0907.3385v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0907.3513v1",
+   "category": "cond-mat.supr-con",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0901.1382v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0912.3852v1",
+   "category": "cs.PF",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0902.3791v1",
+   "category": "astro-ph.GA",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "0908.0271v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1009.2826v1",
+   "category": "cs.CR",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1001.1029v1",
+   "category": "math.DS",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1004.0636v1",
+   "category": "cond-mat.quant-gas",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1011.0423v1",
+   "category": "q-fin.GN",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1010.1889v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1007.4765v1",
+   "category": "hep-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1012.0061v1",
+   "category": "astro-ph.SR",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1009.3631v1",
+   "category": "physics.flu-dyn",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1001.5004v1",
+   "category": "stat.ME",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1008.1344v1",
+   "category": "nlin.CD",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1007.2237v1",
+   "category": "nucl-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1001.2518v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1012.1737v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1002.0452v1",
+   "category": "hep-lat",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1001.2641v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1002.3638v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1012.5419v1",
+   "category": "hep-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1008.3166v1",
+   "category": "q-bio.MN",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1005.5465v1",
+   "category": "cond-mat.mtrl-sci",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1004.0746v1",
+   "category": "math.AT",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1004.3458v1",
+   "category": "cs.DM",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1004.1400v1",
+   "category": "astro-ph.EP",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1111.2308v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1101.5605v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1109.3019v1",
+   "category": "astro-ph.CO",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1110.3488v1",
+   "category": "cond-mat.mes-hall",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1108.2858v1",
+   "category": "cs.IT",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1110.5233v1",
+   "category": "math.AT",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1106.4736v1",
+   "category": "physics.ao-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1107.2955v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1101.5534v1",
+   "category": "hep-lat",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1101.0863v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1109.1562v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1104.1435v1",
+   "category": "nlin.CD",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1109.1402v1",
+   "category": "stat.AP",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1112.4740v1",
+   "category": "q-fin.PR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1103.2466v1",
+   "category": "nucl-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1105.0955v1",
+   "category": "q-bio.QM",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1111.4162v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1107.0219v1",
+   "category": "hep-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1102.1660v1",
+   "category": "eess.SY",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1112.4550v1",
+   "category": "astro-ph.EP",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1111.0233v1",
+   "category": "cs.OH",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1108.0481v1",
+   "category": "math.CO",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1201.0547v1",
+   "category": "cond-mat.stat-mech",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1205.3930v1",
+   "category": "hep-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1205.4104v1",
+   "category": "cs.GT",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1209.3682v1",
+   "category": "math.AP",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1202.0775v1",
+   "category": "astro-ph.CO",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1207.2548v1",
+   "category": "physics.soc-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1207.5724v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1206.0881v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1208.5886v1",
+   "category": "nlin.CG",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1206.0814v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1212.1135v1",
+   "category": "q-bio.NC",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1211.3425v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1209.0901v1",
+   "category": "stat.ME",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1202.2788v1",
+   "category": "gr-qc",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1207.1640v1",
+   "category": "hep-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1211.2078v1",
+   "category": "q-fin.TR",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1202.2419v1",
+   "category": "eess.SY",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1211.3027v1",
+   "category": "hep-lat",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1211.1448v1",
+   "category": "nucl-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1210.2062v1",
+   "category": "cond-mat.mtrl-sci",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1211.3680v1",
+   "category": "math.HO",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1206.4884v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1312.0223v1",
+   "category": "cond-mat.mtrl-sci",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1301.4282v1",
+   "category": "math.AP",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1306.1872v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1302.0666v1",
+   "category": "nucl-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1304.1600v1",
+   "category": "stat.ME",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1305.1714v1",
+   "category": "physics.atom-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1305.3656v1",
+   "category": "astro-ph.GA",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1310.3894v1",
+   "category": "gr-qc",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1310.4447v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1301.0613v1",
+   "category": "cs.LG",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1307.2524v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1306.5300v1",
+   "category": "hep-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1312.6690v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1304.3824v1",
+   "category": "q-fin.GN",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1309.5258v1",
+   "category": "hep-lat",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1308.3663v1",
+   "category": "q-bio.OT",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1311.1427v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1309.3086v1",
+   "category": "nlin.SI",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1302.6023v1",
+   "category": "math.OC",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1301.0559v1",
+   "category": "cs.AI",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1303.3086v1",
+   "category": "cond-mat.stat-mech",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1301.6472v1",
+   "category": "physics.class-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1409.2735v1",
+   "category": "hep-lat",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1411.6658v1",
+   "category": "math.DG",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1412.4921v1",
+   "category": "cond-mat.quant-gas",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1401.5962v1",
+   "category": "astro-ph.EP",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1405.5802v1",
+   "category": "stat.ME",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1407.6500v1",
+   "category": "physics.atom-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1408.3418v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1403.6741v1",
+   "category": "cs.NI",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1405.3720v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1412.6420v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1412.4791v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1407.3683v1",
+   "category": "hep-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1411.3589v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1407.4374v1",
+   "category": "q-bio.MN",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1403.7179v1",
+   "category": "q-fin.GN",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1412.2913v1",
+   "category": "nucl-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1411.1680v1",
+   "category": "eess.SY",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1412.2579v1",
+   "category": "nlin.SI",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1404.1070v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1403.7023v1",
+   "category": "math.ST",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1402.1354v1",
+   "category": "astro-ph.SR",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1402.5449v1",
+   "category": "cs.CC",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1507.06095v1",
+   "category": "math.CA",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1512.03893v1",
+   "category": "cond-mat.mtrl-sci",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1507.01541v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1510.05553v1",
+   "category": "stat.AP",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1505.05636v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1504.02069v1",
+   "category": "gr-qc",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1509.02542v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1503.00789v1",
+   "category": "cs.IT",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1509.05495v1",
+   "category": "physics.optics",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1511.00046v1",
+   "category": "astro-ph.SR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1508.04682v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1510.07478v1",
+   "category": "hep-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1508.07246v1",
+   "category": "eess.SY",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1509.06863v1",
+   "category": "q-bio.QM",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1508.00114v1",
+   "category": "nlin.CD",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1502.05122v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1512.01626v1",
+   "category": "econ.GN",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1508.06531v1",
+   "category": "nucl-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1503.01754v1",
+   "category": "q-fin.PR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1506.02991v1",
+   "category": "math.AG",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1502.01151v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1502.06313v1",
+   "category": "cond-mat.mtrl-sci",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1607.02524v1",
+   "category": "cs.IT",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1605.08093v1",
+   "category": "math.AG",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1610.04177v1",
+   "category": "hep-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1602.05260v1",
+   "category": "physics.acc-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1601.05672v1",
+   "category": "astro-ph.EP",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1609.08831v1",
+   "category": "cond-mat.stat-mech",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1604.03728v1",
+   "category": "nlin.SI",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1605.04280v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1601.06321v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1608.05934v1",
+   "category": "stat.ML",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1603.08952v1",
+   "category": "q-bio.BM",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1602.03838v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1610.03235v1",
+   "category": "eess.SY",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1612.02658v1",
+   "category": "econ.GN",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1607.08160v1",
+   "category": "hep-lat",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1606.03590v1",
+   "category": "q-fin.TR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1609.06222v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1608.01461v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1601.05852v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1605.08349v1",
+   "category": "nucl-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1604.04174v1",
+   "category": "math.NT",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1602.07188v1",
+   "category": "cs.CV",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1712.01185v1",
+   "category": "hep-lat",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1709.07117v1",
+   "category": "math.NA",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1710.03433v1",
+   "category": "cond-mat.soft",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1703.07369v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1706.08525v1",
+   "category": "astro-ph.HE",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1703.06589v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1711.08870v1",
+   "category": "stat.ML",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1705.08039v1",
+   "category": "cs.AI",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1706.01402v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1701.06013v1",
+   "category": "physics.geo-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1704.08062v1",
+   "category": "q-bio.QM",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1702.06191v1",
+   "category": "q-fin.ST",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1708.04375v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1702.06621v1",
+   "category": "hep-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1710.00032v1",
+   "category": "eess.SY",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1707.04353v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1706.02426v1",
+   "category": "nlin.CD",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1710.04473v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1704.08154v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1706.08483v1",
+   "category": "math.OC",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1712.06849v1",
+   "category": "math-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1707.03566v1",
+   "category": "cond-mat.mtrl-sci",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1812.02510v1",
+   "category": "cs.CV",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1810.06143v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1805.06717v1",
+   "category": "math.PR",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1805.02340v1",
+   "category": "eess.SY",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1801.03099v1",
+   "category": "astro-ph.GA",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1801.09136v1",
+   "category": "stat.ML",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1809.09937v1",
+   "category": "physics.optics",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1802.01984v1",
+   "category": "nucl-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1801.07732v1",
+   "category": "cond-mat.str-el",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1803.01910v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1811.08949v1",
+   "category": "econ.GN",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1801.03640v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1808.09324v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1809.01385v1",
+   "category": "gr-qc",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1810.01609v1",
+   "category": "hep-lat",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1808.00223v1",
+   "category": "nlin.CD",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1812.00926v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1811.07099v1",
+   "category": "q-bio.GN",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1805.02248v1",
+   "category": "hep-ex",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1807.00692v1",
+   "category": "cs.IR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1803.08672v1",
+   "category": "math.AG",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1812.05747v1",
+   "category": "cond-mat.str-el",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1905.08444v1",
+   "category": "q-fin.ST",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1902.06253v1",
+   "category": "cs.FL",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1909.00281v1",
+   "category": "cond-mat.quant-gas",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1912.07967v1",
+   "category": "math.ST",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1908.09093v1",
+   "category": "astro-ph.HE",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1909.10611v1",
+   "category": "physics.app-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1908.10385v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1904.06837v1",
+   "category": "eess.SP",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1905.01264v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1902.00325v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1909.07153v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1907.00114v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1904.04926v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1905.05022v1",
+   "category": "stat.ML",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1904.09683v1",
+   "category": "nlin.PS",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1907.03005v1",
+   "category": "q-bio.TO",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1903.08937v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1911.08389v1",
+   "category": "hep-lat",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1909.03348v1",
+   "category": "econ.EM",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1907.06987v1",
+   "category": "cs.CV",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1903.00485v1",
+   "category": "astro-ph.GA",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "1912.11327v1",
+   "category": "cond-mat.other",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2002.08766v1",
+   "category": "cond-mat.soft",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2011.10996v1",
+   "category": "cs.LG",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2004.05637v1",
+   "category": "math.PR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2002.05543v1",
+   "category": "astro-ph.SR",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2011.01430v1",
+   "category": "hep-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2009.01483v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2010.07242v1",
+   "category": "stat.ME",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2001.12003v1",
+   "category": "hep-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2005.06390v1",
+   "category": "q-fin.ST",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2007.13570v1",
+   "category": "eess.SP",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2003.10141v1",
+   "category": "gr-qc",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2012.00492v1",
+   "category": "physics.chem-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2007.00490v1",
+   "category": "q-bio.QM",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2011.07552v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2007.06487v1",
+   "category": "quant-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2009.02014v1",
+   "category": "nucl-th",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2009.09853v1",
+   "category": "nlin.SI",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2009.02262v1",
+   "category": "econ.EM",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2003.09570v1",
+   "category": "math.OA",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2002.02074v1",
+   "category": "cs.CR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2006.07605v1",
+   "category": "cond-mat.mes-hall",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2012.00769v1",
+   "category": "astro-ph.HE",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2112.06328v1",
+   "category": "math.NT",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2101.00293v1",
+   "category": "physics.flu-dyn",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2102.00818v1",
+   "category": "cs.AR",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2104.09362v1",
+   "category": "astro-ph.GA",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2108.04844v1",
+   "category": "quant-ph",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2105.06518v1",
+   "category": "cond-mat.supr-con",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2104.04732v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2104.05033v1",
+   "category": "gr-qc",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2104.07172v1",
+   "category": "stat.AP",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2110.06878v1",
+   "category": "hep-lat",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2102.03025v1",
+   "category": "q-bio.PE",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2107.13727v1",
+   "category": "econ.GN",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2103.14278v1",
+   "category": "eess.SY",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2102.06087v1",
+   "category": "nlin.AO",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2108.01647v1",
+   "category": "hep-th",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2107.10592v1",
+   "category": "nucl-ex",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2102.00070v1",
+   "category": "q-fin.ST",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2107.01647v1",
+   "category": "math-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2107.00059v1",
+   "category": "cs.DC",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2106.02224v1",
+   "category": "math.DG",
+   "split": "test",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2110.02567v1",
+   "category": "hep-ph",
+   "split": "tune",
+   "set": "2008-2021"
+  },
+  {
+   "id": "2103.11287v1",
+   "category": "physics.atm-clus",
+   "split": "test",
+   "set": "2008-2021"
   }
  ]
 }

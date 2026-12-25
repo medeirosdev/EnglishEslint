@@ -33,6 +33,8 @@ Telling Claude or Gemini *"write like a human"* rarely sticks because prompts ar
 | [`examples/ai_slop_paper.tex`](examples/ai_slop_paper.tex) | **FAIL** | **0 / 18** | Caught AI clichés (`AI001`), generic openings (`AI002`), bold-lead bullets (`LX001`), ungrounded claims (`LX003`), and hallucinated `\texttt{hyper\_quantum\_sync()}` (`CG001`). |
 | [`examples/human_academic_paper.tex`](examples/human_academic_paper.tex) | **PASS** | **98 / 100** | 0 errors, varied natural rhythm, concrete numbers, and 4 real symbols verified against [`examples/sample_code/optimizer.py`](examples/sample_code/optimizer.py). |
 
+There are also [before-and-after pairs in six fields](examples/fields/README.md), from medicine to history.
+
 ---
 
 ## Key Features
@@ -42,7 +44,7 @@ Telling Claude or Gemini *"write like a human"* rarely sticks because prompts ar
 - **Safe Autofix (`--fix`):** Replaces wordy phrases only where meaning and grammar are preserved.
 - **Made for Existing Papers:** Inline `disable` comments, baselines, and `--diff main` let you adopt the linter without fixing everything first.
 - **Two Scores:** *AI patterns* and *Clarity* are graded separately, so a dense human paper is not mistaken for an AI one.
-- **Limits From Real Papers:** Thresholds and AI phrases come from [measurements](benchmarks/RESULTS.md) on 60 human papers and about 4,000 paired abstracts.
+- **Limits From Real Papers:** Thresholds and AI phrases come from [measurements](benchmarks/RESULTS.md) on almost 500 human papers and more than 14,000 AI and human texts.
 - **Cross-Reference Checks:** Finds undefined `\ref`s, figures nobody mentions, `\cite` keys missing from the `.bib`, and unexplained acronyms.
 - **HTML Report:** A single file to share with a supervisor or co-author, with every issue marked in the text.
 - **34 Deterministic Academic Rules:** Catches both classic LLM clichés and dense, unreadable academic prose (semicolon chaining, parenthetical overload, stat-dumping).
@@ -117,10 +119,10 @@ englisheslint check examples/ai_slop_paper.tex --code examples/sample_code --for
 
 ```text
 RESULT: FAIL | FILE: examples/ai_slop_paper.tex | AI_PATTERNS: 0/100 (min 90) | CLARITY: 18/100 (min 80) | PROFILE: academic-clear
-METRICS: words=345 sentences=21 avg_len=16.4 rhythm_std=7.5 fk_grade=15.0 errors=21 warnings=39 info=2
+METRICS: words=345 sentences=21 avg_len=16.4 rhythm_std=7.5 fk_grade=15.0 errors=26 warnings=39 info=2
 ISSUES:
 - examples/ai_slop_paper.tex:12 [ERROR] [AI001] (Abstract) AI cliché: "delves into" | FIX: Prefer: examines or analyzes
-- examples/ai_slop_paper.tex:12 [ERROR] [ST001] (Abstract) Formulaic AI contrast structure detected. | FIX: Overused AI 'Not only... (but) also...' framing. Rewrite as a direct statement or two short sentences.
+- examples/ai_slop_paper.tex:12 [WARNING] [ST001] (Abstract) Formulaic AI contrast structure detected. | FIX: Overused AI 'Not only... (but) also...' framing. Rewrite as a direct statement or two short sentences.
 - examples/ai_slop_paper.tex:21 [WARNING] [LX001] (Introduction) AI bold-lead bullet pattern (3/3 items in itemize start with bold labels). | FIX: Convert this bullet list into cohesive academic prose (keep bullets only for genuine enumerations).
 - examples/ai_slop_paper.tex:23 [WARNING] [CG001] (Introduction) Code symbol "hyper_quantum_sync()" not found in provided --code files. | FIX: Verify the identifier name against your source code or add it to ignore_terms if external.
 ...
@@ -196,12 +198,13 @@ englisheslint rules --id RD008
 
 | Profile | Best For | Sentence Limit | Max FK Grade | Minimum AI / Clarity |
 | --- | --- | :---: | :---: | :---: |
-| `academic-clear` *(default)* | Journal papers, IEEE/ACM, theses | 32 words | 16.5 | 90 / 80 |
+| `academic-clear` *(default)* | Computing, engineering, and physics papers, theses | 32 words | 16.5 | 90 / 80 |
+| `academic-journal` | Medicine, biology, and social science papers, where longer sentences are normal | 41 words | 18.5 | 90 / 80 |
 | `academic-strict` | Text that an agent rewrites until it is very easy to read | 28 words, error over 40 | 15.5 | 90 / 85 |
 | `academic-simple` | University essays, accessible ESL academic prose | 22 words | 12.5 | 90 / 85 |
 | `report-tech` | Lab reports, engineering and code documentation | 26 words | 14.5 | 90 / 82 |
 
-Contractions are allowed only in `report-tech`. The default limits sit near or above the 90th percentile of human papers.
+Contractions are allowed only in `report-tech`. The limits of `academic-clear` and `academic-journal` sit near the 90th percentile of human papers in those fields.
 
 Customize per repository with `.englisheslint.yml`:
 
@@ -212,7 +215,7 @@ min_clarity_score: 80      # or min_score to set both
 fail_on_errors: true
 
 rules:
-  AI001: error
+  AI002: warning
   RD004: warning
   LX004: off
 
@@ -222,6 +225,8 @@ custom_banlist:
 ignore_terms:
   - mitigate
 ```
+
+A cliché that people also use, such as *paradigm shift*, is an `AI001` error only near other stock phrases. To make every `AI001` match an error, set `AI001: error`.
 
 Misspelled settings, rule IDs, and severities are reported as errors with a suggested correction.
 
@@ -248,15 +253,18 @@ In Markdown, write `<!-- englisheslint-disable-next-line AI001 -->`. A comment w
 
 We measured the rules on texts that were not used to adjust them:
 
-| Text | At least one AI pattern | Fails the AI-pattern gate |
-| --- | ---: | ---: |
-| 296 human abstracts | 8% | 2% |
-| About 1,770 abstracts by 6 AI models, on the same titles | 45–89% | 12–73% |
+| Text | Fails the AI-pattern gate |
+| --- | ---: |
+| 635 excerpts from published articles | 2% |
+| The same articles continued by GPT-4o or GPT-4o mini | 100% |
+| Continued by Gemma 2 or Llama 3 | 76–94% |
+| Continued by Claude Haiku 4.5 | 80% |
+| Continued by GPT-5 mini | 64% |
+| 12 short texts by Claude Opus 5 | 2 of 12 |
 
-- **Human papers pass.** Of 29 full arXiv papers from January 2018, 24 pass the default profile. Version 0.2.0 passed 1.
-- **Many AI texts pass too.** The gate stops 42% of the AI abstracts on average.
-- **Asking the AI to sound human did not help it.** Two small local models failed the gate in 58% of 60 texts, with or without that request. Larger models were not tested.
-- **Newer models may pass more often.** The abstracts come from 2022–2023 models.
+- **Human papers pass.** Of 254 full papers written before 2022, 218 pass (86%): arXiv papers with `academic-clear`, and journal articles with `academic-journal`.
+- **The newest models mostly pass too.** They avoid many of the listed phrases. The sample is small, but expect low detection for them.
+- **Asking the AI to sound human did not help it.** Two small local models failed the gate in 55 of 60 texts, with or without that request. Larger models were not tested.
 
 Treat a low AI-pattern score as a list of phrases to rewrite. It is **not proof of who wrote a text**, so do not use EnglishEslint to accuse anyone of using AI.
 

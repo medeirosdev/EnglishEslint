@@ -64,16 +64,15 @@ def _ai007(text: str) -> list[Issue]:
 
 def test_stock_phrases_count_only_when_stacked():
     assert not _ai007("Our findings match the model.")
-    assert not _ai007("Our findings match the model. Our findings hold.")
-    pair = _ai007("Our findings match the model. This has important implications.")
-    assert [i.severity for i in pair] == [Severity.WARNING] * 2
+    assert not _ai007("Our findings match the model. Our findings hold. Our findings are old.")
+    assert not _ai007("Our findings match the model. This has important implications.")
     trio = _ai007("Our findings match. This has important implications. It gives valuable insights.")
     assert [i.severity for i in trio] == [Severity.ERROR] * 3
 
 
 def test_stock_phrases_far_apart_are_not_stacked():
     filler = "The queue holds ten items. " * 60
-    assert not _ai007(f"Our findings match the model. {filler}This has important implications.")
+    assert not _ai007(f"Our findings match. {filler}This has important implications. {filler}It gives valuable insights.")
 
 
 # -- references -----------------------------------------------------------------------------------

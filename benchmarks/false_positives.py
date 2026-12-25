@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure how often each rule fires on papers written before LLM writing tools existed.
 
-    python benchmarks/false_positives.py download   # about 10 minutes: arXiv asks for 3 s between requests
+    python benchmarks/false_positives.py download   # about 40 minutes: arXiv asks for 3 s between requests
     python benchmarks/false_positives.py measure    # seconds
 
 Only arXiv IDs are stored in the repository. The papers belong to their authors and stay in the cache.
@@ -92,10 +92,9 @@ def _main_file(directory: Path) -> Path | None:
     return max(candidates, key=lambda p: p.stat().st_size, default=None)
 
 
-def _percentiles(job: tuple[str, str]) -> dict[str, list[float]] | None:
-    main = _main_file(Path(job[1]))
-    report = lint_file(main) if main else None
-    if report is None or report.word_count < 1000:
+def paper_values(path: Path) -> dict[str, list[float]] | None:
+    report = lint_file(path)
+    if report.word_count < 1000:
         return None
     values: dict[str, list[float]] = {name: [] for name in _MEASURES}
     for section in report.document.sections:
@@ -113,12 +112,10 @@ def _percentiles(job: tuple[str, str]) -> dict[str, list[float]] | None:
     return {k: sorted(v) for k, v in values.items()}
 
 
-def percentiles(cache: Path, split: str) -> None:
+def percentile_table(paths: list[Path]) -> None:
     """Print the median across papers of each paper's own percentiles, so that long papers do not dominate."""
-    papers = json.loads(CORPUS.read_text(encoding="utf-8"))["papers"]
-    jobs = [(p["id"], str(cache / p["id"])) for p in papers if split in ("all", p["split"])]
     with ProcessPoolExecutor() as pool:
-        results = [r for r in pool.map(_percentiles, jobs) if r]
+        results = [r for r in pool.map(paper_values, paths) if r]
     points = (10, 50, 90, 95, 98)
     print("| Measure | " + " | ".join(f"p{p}" for p in points) + " |\n| --- |" + " ---: |" * len(points))
     for name in _MEASURES:
@@ -129,32 +126,43 @@ def percentiles(cache: Path, split: str) -> None:
         print(f"| {name} | " + " | ".join(cells) + " |")
 
 
-def _lint(job: tuple[str, str]) -> tuple[str, dict] | None:
-    paper_id, directory = job
-    main = _main_file(Path(directory))
-    if main is None:
-        return None
-    report = lint_file(main)
+def lint_paper(path: Path, profile: str = "academic-clear") -> dict | None:
+    """Lint one full paper and summarize the report, or return None when there is too little prose."""
+    report = lint_file(path, config=get_profile(profile))
     if report.word_count < 1000:  # not a full English paper, or a format the parser cannot read
         return None
-    return paper_id, {
+    return {
         "words": report.word_count,
         "ai": report.ai_score,
         "clarity": report.clarity_score,
         "ai_gate": report.ai_score >= report.ai_threshold
         and not any(i.group == "ai" and i.severity.value == "error" for i in report.issues),
         "passed": report.passed,
-        "strict": lint_file(main, config=get_profile("academic-strict")).passed,
+        "strict": lint_file(path, config=get_profile("academic-strict")).passed,
         "rules": dict(Counter(i.rule_id for i in report.issues)),
         "matches": [(i.rule_id, i.match.lower() or i.message, i.excerpt) for i in report.issues],
     }
 
 
-def measure(cache: Path, split: str, examples: str | None) -> None:
+def _lint(job: tuple[str, str, str]) -> tuple[str, dict] | None:
+    main = _main_file(Path(job[1]))
+    result = lint_paper(main, job[2]) if main else None
+    return (job[0], result) if result else None
+
+
+def measure(cache: Path, split: str, corpus_set: str, profile: str, examples: str | None) -> None:
     papers = json.loads(CORPUS.read_text(encoding="utf-8"))["papers"]
-    jobs = [(p["id"], str(cache / p["id"])) for p in papers if split in ("all", p["split"])]
+    jobs = [
+        (p["id"], str(cache / p["id"]), profile)
+        for p in papers
+        if split in ("all", p["split"]) and corpus_set in ("all", p["set"])
+    ]
     with ProcessPoolExecutor() as pool:
         results = dict(r for r in pool.map(_lint, jobs) if r)
+    report_table(results, len(jobs), profile, examples)
+
+
+def report_table(results: dict[str, dict], requested: int, profile: str, examples: str | None) -> None:
     if not results:
         sys.exit("No papers in the cache. Run the download step first.")
 
@@ -168,11 +176,11 @@ def measure(cache: Path, split: str, examples: str | None) -> None:
     total = len(results)
     words = sum(r["words"] for r in results.values())
     ai, clarity = (sorted(r[k] for r in results.values()) for k in ("ai", "clarity"))
-    print(f"Papers: {total} of {len(jobs)}, {words:,} words\n")
+    print(f"Papers: {total} of {requested}, {words:,} words\n")
     print(f"- Median scores: AI patterns {ai[total // 2]}, clarity {clarity[total // 2]}")
     print(f"- Pass the AI-pattern gate: {sum(r['ai_gate'] for r in results.values())} of {total}")
     print(f"- Reach the clarity minimum: {sum(c >= 80 for c in clarity)} of {total}")
-    print(f"- Pass everything with academic-clear: {sum(r['passed'] for r in results.values())} of {total}")
+    print(f"- Pass everything with {profile}: {sum(r['passed'] for r in results.values())} of {total}")
     print(f"- Pass everything with academic-strict: {sum(r['strict'] for r in results.values())} of {total}\n")
     print("| Rule | Name | Score | Papers flagged | Issues per 1,000 words |")
     print("| --- | --- | --- | ---: | ---: |")
@@ -194,14 +202,18 @@ def main() -> None:
     parser.add_argument("command", choices=("download", "measure", "percentiles"))
     parser.add_argument("--cache", type=Path, default=HERE / ".cache")
     parser.add_argument("--split", choices=("tune", "test", "all"), default="test")
+    parser.add_argument("--set", choices=("2018", "2008-2021", "all"), default="all", help="Which sample to use.")
+    parser.add_argument("--profile", default="academic-clear")
     parser.add_argument("--examples", metavar="RULE", help="List what a rule matched instead of the table.")
     args = parser.parse_args()
     if args.command == "download":
         download(args.cache)
     elif args.command == "percentiles":
-        percentiles(args.cache, args.split)
+        papers = json.loads(CORPUS.read_text(encoding="utf-8"))["papers"]
+        chosen = [p for p in papers if args.split in ("all", p["split"]) and args.set in ("all", p["set"])]
+        percentile_table([main for p in chosen if (main := _main_file(args.cache / p["id"]))])
     else:
-        measure(args.cache, args.split, args.examples)
+        measure(args.cache, args.split, args.set, args.profile, args.examples)
 
 
 if __name__ == "__main__":

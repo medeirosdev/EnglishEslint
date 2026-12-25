@@ -54,16 +54,16 @@ def test_yaml_quotes_and_comments(tmp_path: Path):
 
 def test_config_inside_the_checked_directory_applies(tmp_path: Path, capsys):
     (tmp_path / ".englisheslint.yml").write_text("rules:\n  AI001: off\n")
-    (tmp_path / "a.md").write_text("We bolster caches.\n")
+    (tmp_path / "a.md").write_text("We delve into caches.\n")
     assert main(["check", str(tmp_path)]) == 0
 
 
 def test_banlist_works_without_ai001(tmp_path: Path):
     cfg = _load(tmp_path, 'rules:\n  AI001: off\ncustom_banlist:\n  "magic box": model\n')
-    report = lint_text("We bolster a magic box.", config=cfg)
+    report = lint_text("We delve into a magic box.", config=cfg)
     assert [(i.rule_id, i.match) for i in report.issues] == [("CB001", "magic box")]
-    cfg = _load(tmp_path, "custom_banlist:\n  bolster: apply\n")
-    assert [i.rule_id for i in lint_text("We bolster it.", config=cfg).issues] == ["CB001"]
+    cfg = _load(tmp_path, "custom_banlist:\n  delve into: apply\n")
+    assert [i.rule_id for i in lint_text("We delve into it.", config=cfg).issues] == ["CB001"]
 
 
 # -- suppression ----------------------------------------------------------------------------------
@@ -72,14 +72,14 @@ def test_banlist_works_without_ai001(tmp_path: Path):
 @pytest.mark.parametrize(
     ("source", "fmt", "remaining"),
     [
-        ("% englisheslint-disable-next-line AI001 -- quote\nWe bolster it.\nWe bolster it.", "latex", [3]),
-        ("We bolster it. % englisheslint-disable-line\nWe bolster it.", "latex", [2]),
-        ("% englisheslint-disable AI001\nWe bolster.\n% englisheslint-enable AI001\nWe bolster.", "latex", [4]),
-        ("% englisheslint-disable\nWe bolster.\n% englisheslint-enable AI001\nWe bolster.", "latex", [4]),
-        ("% englisheslint-disable-next-line AI005\nWe bolster it.", "latex", [2]),
-        ("% englisheslint-disable-next-line AI999\nWe bolster it.", "latex", [2]),
-        ("<!-- englisheslint-disable-next-line AI001 -->\nWe bolster it.\nWe bolster it.", "markdown", [3]),
-        ("```\n<!-- englisheslint-disable -->\n```\nWe bolster it.", "markdown", [4]),
+        ("% englisheslint-disable-next-line AI001 -- quote\nWe delve into it.\nWe delve into it.", "latex", [3]),
+        ("We delve into it. % englisheslint-disable-line\nWe delve into it.", "latex", [2]),
+        ("% englisheslint-disable AI001\nWe delve into.\n% englisheslint-enable AI001\nWe delve into.", "latex", [4]),
+        ("% englisheslint-disable\nWe delve into.\n% englisheslint-enable AI001\nWe delve into.", "latex", [4]),
+        ("% englisheslint-disable-next-line AI005\nWe delve into it.", "latex", [2]),
+        ("% englisheslint-disable-next-line AI999\nWe delve into it.", "latex", [2]),
+        ("<!-- englisheslint-disable-next-line AI001 -->\nWe delve into it.\nWe delve into it.", "markdown", [3]),
+        ("```\n<!-- englisheslint-disable -->\n```\nWe delve into it.", "markdown", [4]),
     ],
 )
 def test_suppression_comments(source, fmt, remaining):
@@ -93,8 +93,8 @@ def test_unknown_rule_in_suppression_warns():
 
 
 def test_suppression_in_a_chapter_does_not_leak(tmp_path: Path, capsys):
-    (tmp_path / "a.tex").write_text("% englisheslint-disable\nWe bolster it.\n")
-    (tmp_path / "main.tex").write_text("\\input{a}\nWe bolster it.\n")
+    (tmp_path / "a.tex").write_text("% englisheslint-disable\nWe delve into it.\n")
+    (tmp_path / "main.tex").write_text("\\input{a}\nWe delve into it.\n")
     assert main(["check", str(tmp_path / "main.tex"), "--format", "agent"]) == 1
     out = capsys.readouterr().out
     assert "main.tex:2 [ERROR] [AI001]" in out
@@ -107,10 +107,10 @@ def test_suppression_in_a_chapter_does_not_leak(tmp_path: Path, capsys):
 
 def test_baseline_hides_known_issues_only(tmp_path: Path, capsys):
     paper, baseline = tmp_path / "a.md", tmp_path / "base.json"
-    paper.write_text("We bolster it.\n")
+    paper.write_text("We delve into it.\n")
     assert main(["check", str(paper), "--write-baseline", str(baseline)]) == 0
     assert main(["check", str(paper), "--baseline", str(baseline)]) == 0
-    paper.write_text("New opening text.\n\nWe bolster it.\n\nWe bolster it.\n")
+    paper.write_text("New opening text.\n\nWe delve into it.\n\nWe delve into it.\n")
     capsys.readouterr()
     assert main(["check", str(paper), "--baseline", str(baseline), "--format", "agent"]) == 1
     out = capsys.readouterr().out
@@ -131,13 +131,13 @@ def test_diff_reports_changed_lines_only(tmp_path: Path, capsys):
         subprocess.run(["git", "-C", str(tmp_path), *identity, *args], check=True, capture_output=True)
 
     paper = tmp_path / "a.md"
-    paper.write_text("We bolster old text.\n\nPlain text.\n")
+    paper.write_text("We delve into old text.\n\nPlain text.\n")
     git("init")
     git("add", ".")
     git("commit", "-m", "x")
     assert main(["check", str(paper), "--diff", "HEAD"]) == 0
-    paper.write_text("We bolster old text.\n\nWe bolster new text.\n")
-    (tmp_path / "new.md").write_text("We bolster a new file.\n")
+    paper.write_text("We delve into old text.\n\nWe delve into new text.\n")
+    (tmp_path / "new.md").write_text("We delve into a new file.\n")
     capsys.readouterr()
     assert main(["check", str(tmp_path), "--diff", "HEAD", "--format", "agent"]) == 1
     out = capsys.readouterr().out
@@ -169,7 +169,7 @@ def _fix(tmp_path: Path, text: str, name: str = "a.tex") -> str:
         ("In \\textbf{order} to win we wait.", "In \\textbf{order} to win we wait."),
         ("A **bold** claim.", "A \\textbf{bold} claim."),
         ("We utilize it. % englisheslint-disable-line", "We utilize it. % englisheslint-disable-line"),
-        ("% We utilize it.\nWe bolster it.", "% We utilize it.\nWe bolster it."),
+        ("% We utilize it.\nWe delve into it.", "% We utilize it.\nWe delve into it."),
     ],
 )
 def test_fix_changes_only_what_is_safe(tmp_path: Path, before, after):

@@ -1,0 +1,1060 @@
+{
+ "papers": [
+  {
+   "id": "PMC3979185",
+   "topic": "medicine",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3062124",
+   "topic": "medicine",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3487363",
+   "topic": "medicine",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC3782399",
+   "topic": "medicine",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3919481",
+   "topic": "medicine",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4718078",
+   "topic": "medicine",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5177736",
+   "topic": "medicine",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5453815",
+   "topic": "medicine",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8368925",
+   "topic": "medicine",
+   "year": 2018,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6925137",
+   "topic": "medicine",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7759074",
+   "topic": "medicine",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC8888809",
+   "topic": "medicine",
+   "year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "PMC2982696",
+   "topic": "biology",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3170371",
+   "topic": "biology",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3541169",
+   "topic": "biology",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC3861031",
+   "topic": "biology",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4259114",
+   "topic": "biology",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4945851",
+   "topic": "biology",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC4993169",
+   "topic": "biology",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5712201",
+   "topic": "biology",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5986306",
+   "topic": "biology",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6957872",
+   "topic": "biology",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7578752",
+   "topic": "biology",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC8637638",
+   "topic": "biology",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3063548",
+   "topic": "psychology",
+   "year": 2010,
+   "split": "test"
+  },
+  {
+   "id": "PMC3130032",
+   "topic": "psychology",
+   "year": 2011,
+   "split": "test"
+  },
+  {
+   "id": "PMC3468435",
+   "topic": "psychology",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4995496",
+   "topic": "psychology",
+   "year": 2013,
+   "split": "test"
+  },
+  {
+   "id": "PMC4256411",
+   "topic": "psychology",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4663372",
+   "topic": "psychology",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC4992682",
+   "topic": "psychology",
+   "year": 2016,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5576991",
+   "topic": "psychology",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5985328",
+   "topic": "psychology",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6556827",
+   "topic": "psychology",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7770387",
+   "topic": "psychology",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC9136358",
+   "topic": "psychology",
+   "year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "PMC12878970",
+   "topic": "education",
+   "year": 2010,
+   "split": "test"
+  },
+  {
+   "id": "PMC3164220",
+   "topic": "education",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3577383",
+   "topic": "education",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC3831582",
+   "topic": "education",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4235477",
+   "topic": "education",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6091729",
+   "topic": "education",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5003142",
+   "topic": "education",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5732108",
+   "topic": "education",
+   "year": 2017,
+   "split": "test"
+  },
+  {
+   "id": "PMC6167884",
+   "topic": "education",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6924761",
+   "topic": "education",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7391473",
+   "topic": "education",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8634132",
+   "topic": "education",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC2886839",
+   "topic": "economics",
+   "year": 2010,
+   "split": "test"
+  },
+  {
+   "id": "PMC3118886",
+   "topic": "economics",
+   "year": 2011,
+   "split": "test"
+  },
+  {
+   "id": "PMC3519004",
+   "topic": "economics",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3745291",
+   "topic": "economics",
+   "year": 2013,
+   "split": "test"
+  },
+  {
+   "id": "PMC3956482",
+   "topic": "economics",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4599156",
+   "topic": "economics",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5187449",
+   "topic": "economics",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5377568",
+   "topic": "economics",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5857523",
+   "topic": "economics",
+   "year": 2018,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6680651",
+   "topic": "economics",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7610247",
+   "topic": "economics",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8635929",
+   "topic": "economics",
+   "year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "PMC2877793",
+   "topic": "sociology",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4205518",
+   "topic": "sociology",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3529491",
+   "topic": "sociology",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC7089372",
+   "topic": "sociology",
+   "year": 2013,
+   "split": "test"
+  },
+  {
+   "id": "PMC4242901",
+   "topic": "sociology",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4720032",
+   "topic": "sociology",
+   "year": 2015,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5127890",
+   "topic": "sociology",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5519150",
+   "topic": "sociology",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6076215",
+   "topic": "sociology",
+   "year": 2018,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8022826",
+   "topic": "sociology",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7522490",
+   "topic": "sociology",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8435131",
+   "topic": "sociology",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3003737",
+   "topic": "ecology",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3287327",
+   "topic": "ecology",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3499418",
+   "topic": "ecology",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3828608",
+   "topic": "ecology",
+   "year": 2013,
+   "split": "test"
+  },
+  {
+   "id": "PMC4806746",
+   "topic": "ecology",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4670486",
+   "topic": "ecology",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5121140",
+   "topic": "ecology",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5451517",
+   "topic": "ecology",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6297729",
+   "topic": "ecology",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6374680",
+   "topic": "ecology",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7243440",
+   "topic": "ecology",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC8604876",
+   "topic": "ecology",
+   "year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "PMC3275739",
+   "topic": "engineering",
+   "year": 2010,
+   "split": "test"
+  },
+  {
+   "id": "PMC3415300",
+   "topic": "engineering",
+   "year": 2011,
+   "split": "test"
+  },
+  {
+   "id": "PMC3646230",
+   "topic": "engineering",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3654967",
+   "topic": "engineering",
+   "year": 2013,
+   "split": "test"
+  },
+  {
+   "id": "PMC4293462",
+   "topic": "engineering",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4654890",
+   "topic": "engineering",
+   "year": 2015,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5124236",
+   "topic": "engineering",
+   "year": 2016,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6190231",
+   "topic": "engineering",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6251019",
+   "topic": "engineering",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6931221",
+   "topic": "engineering",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7344190",
+   "topic": "engineering",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8665545",
+   "topic": "engineering",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC2830164",
+   "topic": "nursing",
+   "year": 2010,
+   "split": "test"
+  },
+  {
+   "id": "PMC3105895",
+   "topic": "nursing",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3282885",
+   "topic": "nursing",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3687861",
+   "topic": "nursing",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4391725",
+   "topic": "nursing",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4939540",
+   "topic": "nursing",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5074754",
+   "topic": "nursing",
+   "year": 2016,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5490699",
+   "topic": "nursing",
+   "year": 2017,
+   "split": "test"
+  },
+  {
+   "id": "PMC6111626",
+   "topic": "nursing",
+   "year": 2018,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7786661",
+   "topic": "nursing",
+   "year": 2019,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7272374",
+   "topic": "nursing",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC8624098",
+   "topic": "nursing",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC2877715",
+   "topic": "agriculture",
+   "year": 2010,
+   "split": "test"
+  },
+  {
+   "id": "PMC3352551",
+   "topic": "agriculture",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3387144",
+   "topic": "agriculture",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3612093",
+   "topic": "agriculture",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4188584",
+   "topic": "agriculture",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4580598",
+   "topic": "agriculture",
+   "year": 2015,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4938390",
+   "topic": "agriculture",
+   "year": 2016,
+   "split": "tune"
+  },
+  {
+   "id": "PMC5338777",
+   "topic": "agriculture",
+   "year": 2017,
+   "split": "test"
+  },
+  {
+   "id": "PMC6106700",
+   "topic": "agriculture",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6427367",
+   "topic": "agriculture",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7250186",
+   "topic": "agriculture",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8698007",
+   "topic": "agriculture",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6257617",
+   "topic": "chemistry",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3190618",
+   "topic": "chemistry",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3617919",
+   "topic": "chemistry",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC3740522",
+   "topic": "chemistry",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4015318",
+   "topic": "chemistry",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC4687101",
+   "topic": "chemistry",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5812170",
+   "topic": "chemistry",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5793547",
+   "topic": "chemistry",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6151626",
+   "topic": "chemistry",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6812196",
+   "topic": "chemistry",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7452217",
+   "topic": "chemistry",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC8253955",
+   "topic": "chemistry",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC2841631",
+   "topic": "linguistics",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3258233",
+   "topic": "linguistics",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3353965",
+   "topic": "linguistics",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC3722204",
+   "topic": "linguistics",
+   "year": 2013,
+   "split": "test"
+  },
+  {
+   "id": "PMC3989230",
+   "topic": "linguistics",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4809195",
+   "topic": "linguistics",
+   "year": 2015,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4870696",
+   "topic": "linguistics",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5787635",
+   "topic": "linguistics",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6262220",
+   "topic": "linguistics",
+   "year": 2018,
+   "split": "tune"
+  },
+  {
+   "id": "PMC6905520",
+   "topic": "linguistics",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7393616",
+   "topic": "linguistics",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8660724",
+   "topic": "linguistics",
+   "year": 2021,
+   "split": "test"
+  },
+  {
+   "id": "PMC4000593",
+   "topic": "computer science",
+   "year": 2014,
+   "split": "test"
+  },
+  {
+   "id": "PMC5142011",
+   "topic": "computer science",
+   "year": 2015,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4946074",
+   "topic": "computer science",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5484980",
+   "topic": "computer science",
+   "year": 2017,
+   "split": "test"
+  },
+  {
+   "id": "PMC5826983",
+   "topic": "computer science",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6820306",
+   "topic": "computer science",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7242344",
+   "topic": "computer science",
+   "year": 2020,
+   "split": "tune"
+  },
+  {
+   "id": "PMC8717464",
+   "topic": "computer science",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC2927741",
+   "topic": "public health",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7099377",
+   "topic": "public health",
+   "year": 2011,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3661920",
+   "topic": "public health",
+   "year": 2012,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3855609",
+   "topic": "public health",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3958145",
+   "topic": "public health",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4415305",
+   "topic": "public health",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC4991018",
+   "topic": "public health",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5759704",
+   "topic": "public health",
+   "year": 2017,
+   "split": "test"
+  },
+  {
+   "id": "PMC6194099",
+   "topic": "public health",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6936526",
+   "topic": "public health",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7507592",
+   "topic": "public health",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC8487190",
+   "topic": "public health",
+   "year": 2021,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3002333",
+   "topic": "history",
+   "year": 2010,
+   "split": "tune"
+  },
+  {
+   "id": "PMC3353328",
+   "topic": "history",
+   "year": 2011,
+   "split": "test"
+  },
+  {
+   "id": "PMC3340228",
+   "topic": "history",
+   "year": 2012,
+   "split": "test"
+  },
+  {
+   "id": "PMC3799745",
+   "topic": "history",
+   "year": 2013,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4116213",
+   "topic": "history",
+   "year": 2014,
+   "split": "tune"
+  },
+  {
+   "id": "PMC4476816",
+   "topic": "history",
+   "year": 2015,
+   "split": "test"
+  },
+  {
+   "id": "PMC5311083",
+   "topic": "history",
+   "year": 2016,
+   "split": "test"
+  },
+  {
+   "id": "PMC5325225",
+   "topic": "history",
+   "year": 2017,
+   "split": "tune"
+  },
+  {
+   "id": "PMC7784248",
+   "topic": "history",
+   "year": 2018,
+   "split": "test"
+  },
+  {
+   "id": "PMC6754601",
+   "topic": "history",
+   "year": 2019,
+   "split": "test"
+  },
+  {
+   "id": "PMC7748563",
+   "topic": "history",
+   "year": 2020,
+   "split": "test"
+  },
+  {
+   "id": "PMC9149522",
+   "topic": "history",
+   "year": 2021,
+   "split": "tune"
+  }
+ ]
+}

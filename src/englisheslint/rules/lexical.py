@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from englisheslint.config import LintConfig
 from englisheslint.fixes import suggest_fix
 from englisheslint.lexicons.academic_data import (
     AI_CLICHES,
     AI_OPENINGS,
+    ALSO_HUMAN,
     CONTRACTIONS_RE_PATTERN,
     EMPTY_INTENSIFIERS,
     INFLATED_WORDS,
@@ -18,7 +20,7 @@ from englisheslint.lexicons.academic_data import (
     WEAK_HEDGES,
     ZOMBIE_NOUNS,
 )
-from englisheslint.models import CodeInventory, Document, Issue, RuleMeta, Severity
+from englisheslint.models import CodeInventory, Document, Issue, RuleMeta, Sentence, Severity
 from englisheslint.rules.base import BaseRule, make_excerpt
 
 
@@ -55,6 +57,15 @@ def _is_legitimate(phrase: str, text: str, start: int, end: int) -> bool:
     return bool(before.search(text[:start].rstrip()) or after.search(text[end:].lstrip()))
 
 
+_FIRST_WORD_RE = re.compile(r"[a-z]+")
+
+
+def _first_word(phrase: str) -> str | None:
+    """The first plain word of a phrase, or None when the phrase starts with something else."""
+    m = _FIRST_WORD_RE.match(phrase.lower())
+    return m.group(0) if m else None
+
+
 def _scan_phrase_patterns(
     doc: Document,
     config: LintConfig,
@@ -67,9 +78,15 @@ def _scan_phrase_patterns(
     """Flag every listed phrase, except in inline code or where ``claimed_by`` already matches."""
     issues: list[Issue] = []
 
+    # Most sentences hold none of the phrases, and a set of words settles that faster than the patterns do
+    first_words = [(_first_word(entry[1]), entry) for entry in patterns]
     for sentence in doc.sentences:
+        present = set(_FIRST_WORD_RE.findall(sentence.text.lower()))
+        candidates = [entry for word, entry in first_words if word is None or word in present]
+        if not candidates:
+            continue
         claimed_spans = [m.span() for regex, _, _ in claimed_by or () for m in regex.finditer(sentence.text)]
-        for regex, phrase, suggestion in patterns:
+        for regex, phrase, suggestion in candidates:
             if phrase.lower() in config.ignore_terms:
                 continue
             for m in regex.finditer(sentence.text):
@@ -101,6 +118,71 @@ def _scan_phrase_patterns(
     return issues
 
 
+# AI001 and AI007 look at the same thing: how many different stock phrases stand within 200 words
+STACK_WINDOW = 200
+STACK_WARNING = 3
+# (words in the document, phrases for an error): the more windows a text has, the easier one of them fills up by chance
+STACK_ERRORS = ((300, 3), (1500, 4))
+STACK_ERROR_LONG = 5
+
+
+@dataclass
+class _Hit:
+    position: int  # words before the sentence, within its section
+    name: str
+    sentence: Sentence
+    start: int
+    text: str
+    suggestion: str | None  # None for the AI001 phrases
+    distinct: int = 1
+    cliches: int = 0
+
+
+def _stack_error_limit(doc: Document) -> int:
+    words = sum(section.word_count for section in doc.sections)
+    return next((limit for size, limit in STACK_ERRORS if words < size), STACK_ERROR_LONG)
+
+
+def _stacked_phrases(doc: Document, config: LintConfig) -> list[_Hit]:
+    """Find every stock phrase and count the different ones in the fullest window around it."""
+    result: list[_Hit] = []
+    for section in doc.sections:
+        hits: list[_Hit] = []
+        position = 0
+        for sentence in section.sentences:
+            claimed: list[tuple[int, int]] = []
+            sources = (
+                [(phrase, regex, None) for regex, phrase, _ in _CLICHE_PATTERNS],
+                _OVERUSED_PATTERNS,
+            )
+            found: list[_Hit] = []
+            for source in sources:
+                for name, regex, suggestion in source:
+                    if name in config.ignore_terms:
+                        continue
+                    for m in regex.finditer(sentence.text):
+                        start, end = m.span()
+                        if doc.is_code(sentence.offsets[start]) or m.group(0).lower() in config.ignore_terms:
+                            continue
+                        if any(start < b and a < end for a, b in claimed):
+                            continue  # "nuanced understanding" is one phrase, not two
+                        claimed.append((start, end))
+                        found.append(_Hit(position, name, sentence, start, m.group(0), suggestion))
+                        break
+            hits.extend(sorted(found, key=lambda h: h.start))
+            position += sentence.word_count
+
+        for first, hit in enumerate(hits):
+            group = [h for h in hits[first:] if h.position - hit.position <= STACK_WINDOW]
+            distinct = len({h.name for h in group})
+            cliches = len({h.name for h in group if h.suggestion is None})
+            for member in group:
+                member.distinct = max(member.distinct, distinct)
+                member.cliches = max(member.cliches, cliches)
+        result.extend(hits)
+    return result
+
+
 class AIClicheRule(BaseRule):
     meta = RuleMeta(
         id="AI001",
@@ -108,7 +190,7 @@ class AIClicheRule(BaseRule):
         name="ai-cliche-vocabulary",
         category="lexical",
         default_severity=Severity.ERROR,
-        description="Flags common LLM academic clichés and buzzwords.",
+        description="Flags common LLM academic clichés. Those that people also use are only warnings when they stand alone.",
         why="Words like 'delve into', 'tapestry', 'pivotal role', and 'paradigm shift' signal synthetic prose and dilute scientific precision.",
         example_bad="This paper delves into the intricate interplay of neural architectures.",
         example_good="This paper analyzes how layer width and depth interact in neural networks.",
@@ -121,7 +203,7 @@ class AIClicheRule(BaseRule):
         severity: Severity,
         code_inventory: CodeInventory | None = None,
     ) -> list[Issue]:
-        return _scan_phrase_patterns(
+        issues = _scan_phrase_patterns(
             doc,
             config,
             self.meta.id,
@@ -130,6 +212,19 @@ class AIClicheRule(BaseRule):
             "AI cliché",
             claimed_by=_compile_phrase_map(config.custom_banlist),
         )
+        if self.meta.id in config.rule_overrides or not any(i.match.lower() in ALSO_HUMAN for i in issues):
+            return issues
+        limit = _stack_error_limit(doc)
+        stacked = {
+            hit.sentence.start
+            for hit in _stacked_phrases(doc, config)
+            if hit.suggestion is None and (hit.distinct >= limit or hit.cliches >= 2)
+        }
+        starts = {offset: s.start for s in doc.sentences for offset in s.offsets}
+        for issue in issues:
+            if issue.match.lower() in ALSO_HUMAN and starts.get(issue.offset) not in stacked:
+                issue.severity = Severity.WARNING
+        return issues
 
 
 class CustomBanlistRule(BaseRule):
@@ -216,15 +311,11 @@ class OverusedPhrasingRule(BaseRule):
         category="lexical",
         default_severity=Severity.WARNING,
         description="Flags stock phrases that AI overuses when several occur close together.",
-        why="Each phrase is normal on its own. Two or more within 200 words are about ten times as common in AI "
-        "abstracts as in human ones.",
-        example_bad="This novel approach to caching provides valuable insights and has important implications.",
+        why="Each phrase is normal on its own. Five or more within 200 words are rare in human papers and common in "
+        "the text of current AI models.",
+        example_bad="This interplay is crucial for scalable systems, highlighting the need for tailored strategies.",
         example_good="The cache policy cuts p99 latency by 31%, so smaller clusters can meet the same target.",
     )
-
-    WINDOW_WORDS = 200
-    MIN_DISTINCT = 2
-    ERROR_DISTINCT = 3
 
     def check(
         self,
@@ -234,44 +325,25 @@ class OverusedPhrasingRule(BaseRule):
         code_inventory: CodeInventory | None = None,
     ) -> list[Issue]:
         issues: list[Issue] = []
-        for section in doc.sections:
-            hits = []  # (word position, name, sentence, match, suggestion)
-            position = 0
-            for sentence in section.sentences:
-                for name, regex, suggestion in _OVERUSED_PATTERNS:
-                    if name in config.ignore_terms:
-                        continue
-                    m = regex.search(sentence.text)
-                    if m and not doc.is_code(sentence.offsets[m.start()]):
-                        hits.append((position, name, sentence, m, suggestion))
-                position += sentence.word_count
-
-            # The size of the largest group of distinct phrases that each hit belongs to
-            size = [0] * len(hits)
-            for first in range(len(hits)):
-                group = [i for i in range(first, len(hits)) if hits[i][0] - hits[first][0] <= self.WINDOW_WORDS]
-                distinct = len({hits[i][1] for i in group})
-                for i in group:
-                    size[i] = max(size[i], distinct)
-
-            for (_, _, sentence, m, suggestion), distinct in zip(hits, size):
-                if distinct < self.MIN_DISTINCT:
-                    continue
-                stacked = distinct >= self.ERROR_DISTINCT and severity is Severity.WARNING
-                issues.append(
-                    Issue(
-                        rule_id=self.meta.id,
-                        severity=Severity.ERROR if stacked else severity,
-                        line=sentence.line,
-                        offset=sentence.offsets[m.start()],
-                        end_line=sentence.end_line,
-                        section=sentence.section,
-                        match=m.group(0),
-                        message=f'Stock AI phrasing, {distinct} such phrases close together: "{m.group(0)}"',
-                        suggestion=f"Prefer: {suggestion}",
-                        excerpt=make_excerpt(sentence.text),
-                    )
+        limit = _stack_error_limit(doc)
+        for hit in _stacked_phrases(doc, config):
+            if hit.suggestion is None or hit.distinct < STACK_WARNING:  # AI001 reports its own phrases
+                continue
+            stacked = hit.distinct >= limit and severity is Severity.WARNING
+            issues.append(
+                Issue(
+                    rule_id=self.meta.id,
+                    severity=Severity.ERROR if stacked else severity,
+                    line=hit.sentence.line,
+                    offset=hit.sentence.offsets[hit.start],
+                    end_line=hit.sentence.end_line,
+                    section=hit.sentence.section,
+                    match=hit.text,
+                    message=f'Stock AI phrasing, {hit.distinct} such phrases close together: "{hit.text}"',
+                    suggestion=f"Prefer: {hit.suggestion}",
+                    excerpt=make_excerpt(hit.sentence.text),
                 )
+            )
         return issues
 
 

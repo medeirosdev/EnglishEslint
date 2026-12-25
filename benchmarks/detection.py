@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Compare the rules on human and AI-written abstracts from the RAID dataset (Dugan et al., 2024, MIT license).
+"""Compare the rules on human and AI-written academic text.
 
-    python benchmarks/raid.py download     # a few minutes
-    python benchmarks/raid.py detect       # how much AI and human text each rule flags
-    python benchmarks/raid.py local        # the same for the texts of generate_local.py
-    python benchmarks/raid.py phrases      # which lexicon entries separate AI from human text
-    python benchmarks/raid.py mine         # phrases that AI overuses and the lexicon lacks
+    python benchmarks/detection.py download   # a few minutes; HAP-E-2 also needs: pip install pyarrow
+    python benchmarks/detection.py detect     # how much AI and human text each rule flags
+    python benchmarks/detection.py local      # the same for the texts of generate_local.py
+    python benchmarks/detection.py phrases    # which lexicon entries separate AI from human text
+    python benchmarks/detection.py mine       # phrases that AI overuses and the lexicon lacks
 
-Abstracts are paired: every model wrote an abstract for the title of a human one. Titles are divided
-into a tune and a test half by hash, so a title never appears in both.
+Choose the texts with --dataset:
+
+    raid       abstracts by humans and 6 models of 2022-2023, on the same titles (Dugan et al., 2024, MIT)
+    hape2      500 words of a published article, and the continuation that 8 models of 2024-2025 wrote for the
+               same article (Reinhart et al., 2024, MIT)
+    textsight  a small set with models of 2025-2026 (TextSight, CC BY-SA 4.0)
+
+Texts are paired by title or article and divided into a tune and a test half by hash, so a title never
+appears in both halves. No rule was adjusted on textsight, so it has no halves.
 """
 
 from __future__ import annotations
@@ -39,6 +46,19 @@ API = "https://datasets-server.huggingface.co/filter"
 CHAT_MODELS = ("chatgpt", "gpt4", "llama-chat", "mistral-chat", "mpt-chat", "cohere-chat")
 PER_MODEL = 600
 PAGE = 100
+HUGGING_FACE = "https://huggingface.co/datasets"
+HAPE2 = {
+    "human": "chunk_2",
+    "claude-haiku-4.5": "claude-haiku-4-5-20251001",
+    "gpt-5-mini": "gpt-5-mini-2025-08-07",
+    "gpt-4o": "gpt-4o-2024-08-06",
+    "gpt-4o-mini": "gpt-4o-mini-2024-07-18",
+    "gemma-2-27b": "gemma-2-27b-it",
+    "gemma-2-9b": "gemma-2-9b-it",
+    "llama-3-70b": "Meta-Llama-3-70B-Instruct",
+    "llama-3-8b": "Meta-Llama-3-8B-Instruct",
+}
+TEXTSIGHT = ("ai_generated_2026-09-29", "human_pmc_ccby_nonanglophone")
 
 
 def split_of(title: str) -> str:
@@ -66,11 +86,19 @@ def _fetch(model: str, offset: int) -> list[dict]:
     return []
 
 
-def download(cache: Path) -> None:
-    cache.mkdir(parents=True, exist_ok=True)
+def _save(url: str, path: Path) -> None:
+    if not path.exists():
+        request = urllib.request.Request(url, headers={"User-Agent": "english-lint-benchmark/1.0"})
+        with urllib.request.urlopen(request, timeout=300) as response:
+            path.write_bytes(response.read())
 
-    def one(model: str) -> None:
-        path = cache / f"{model}.json"
+
+def download(cache: Path, dataset: str) -> None:
+    folder = cache / dataset
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def raid(model: str) -> None:
+        path = folder / f"{model}.json"
         if path.exists():
             return
         rows = [row for offset in range(0, PER_MODEL, PAGE) for row in _fetch(model, offset)]
@@ -79,15 +107,42 @@ def download(cache: Path) -> None:
             path.write_text(json.dumps(keep), encoding="utf-8")
         print(f"{model}: {len(rows)} abstracts", flush=True)
 
+    def hape2(model: str) -> None:
+        import pyarrow.parquet
+
+        source = folder / f"{HAPE2[model]}.parquet"
+        _save(f"{HUGGING_FACE}/browndw/human-ai-parallel-corpus-2/resolve/main/text_data/hape2-text_{source.name}", source)
+        rows = pyarrow.parquet.read_table(source).to_pylist()
+        keep = [{"title": r["doc_id"].split("@")[0], "text": r["text"]} for r in rows if r["doc_id"].startswith("acad")]
+        (folder / f"{model}.json").write_text(json.dumps(keep), encoding="utf-8")
+        print(f"{model}: {len(keep)} texts", flush=True)
+
+    def textsight(name: str) -> None:
+        url = f"{HUGGING_FACE}/textsightai/ai-text-detection-benchmark-2026/resolve/main/data/{name}.jsonl"
+        _save(url, folder / f"{name}.jsonl")
+
+    job, names = {
+        "raid": (raid, ("human", *CHAT_MODELS)),
+        "hape2": (hape2, HAPE2),
+        "textsight": (textsight, TEXTSIGHT),
+    }[dataset]
     with ThreadPoolExecutor(2) as pool:
-        list(pool.map(one, ("human", *CHAT_MODELS)))
+        list(pool.map(job, names))
 
 
-
-def load(cache: Path, split: str) -> dict[str, list[dict]]:
-    data = {}
-    for model in ("human", *CHAT_MODELS):
-        rows = json.loads((cache / f"{model}.json").read_text(encoding="utf-8"))
+def load(cache: Path, dataset: str, split: str) -> dict[str, list[dict]]:
+    """Return the texts of each author, humans first."""
+    folder = cache / dataset
+    data: dict[str, list[dict]] = {"human": []}
+    if dataset == "textsight":
+        for name in TEXTSIGHT:
+            for line in (folder / f"{name}.jsonl").read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                author = "human" if row["label"] == "human" else row["source"]
+                data.setdefault(author, []).append({"title": row["id"], "text": row["text"]})
+        return data
+    for model in ("human", *CHAT_MODELS) if dataset == "raid" else HAPE2:
+        rows = json.loads((folder / f"{model}.json").read_text(encoding="utf-8"))
         data[model] = [r for r in rows if split_of(r["title"]) == split and len(r["text"].split()) >= 40]
     return data
 
@@ -100,10 +155,10 @@ def _lint(text: str, doc_format: str = "text") -> tuple[bool, bool, set[str]]:
     return bool(ai), fails, rules
 
 
-def detect(cache: Path, split: str) -> None:
-    data = load(cache, split)
+def detect(data: dict[str, list[dict]]) -> None:
+    models = [m for m in data if m != "human"]
     rates: dict[str, dict[str, float]] = {}
-    print("| Author | Abstracts | At least one AI pattern | Fails the AI-pattern gate |")
+    print("| Author | Texts | At least one AI pattern | Fails the AI-pattern gate |")
     print("| --- | ---: | ---: | ---: |")
     with ProcessPoolExecutor() as pool:
         for model, rows in data.items():
@@ -117,7 +172,7 @@ def detect(cache: Path, split: str) -> None:
     rows_out = []
     for rule in sorted({r for m in rates.values() for r in m}):
         human = rates["human"].get(rule, 0)
-        ai = sum(rates[m].get(rule, 0) for m in CHAT_MODELS) / len(CHAT_MODELS)
+        ai = sum(rates[m].get(rule, 0) for m in models) / len(models)
         rows_out.append((ai / max(human, 0.001), rule, human, ai))
     for ratio, rule, human, ai in sorted(rows_out, reverse=True):
         print(f"| `{rule}` | {human:.1%} | {ai:.1%} | {ratio:.1f} |")
@@ -154,10 +209,9 @@ def local(path: Path) -> None:
     print("\nTexts flagged per rule:", ", ".join(f"{r} {c / len(texts):.0%}" for r, c in counts.most_common(12)))
 
 
-def phrases(cache: Path, split: str) -> None:
-    data = load(cache, split)
+def phrases(data: dict[str, list[dict]]) -> None:
     human = [_normalize(r["text"]) for r in data["human"]]
-    ai = [_normalize(r["text"]) for m in CHAT_MODELS for r in data[m]]
+    ai = [_normalize(r["text"]) for m in data if m != "human" for r in data[m]]
     groups = {
         "AI001": lex.AI_CLICHES, "AI003": lex.WEAK_HEDGES, "AI004": lex.ZOMBIE_NOUNS,
         "AI005": lex.INFLATED_WORDS, "AI006": lex.EMPTY_INTENSIFIERS,
@@ -175,9 +229,9 @@ def phrases(cache: Path, split: str) -> None:
             print(f"{rule}\t{w}\t{a:.1f}\t{h:.1f}\t{value:+.2f}\t{z:+.1f}")
 
 
-def mine(cache: Path, split: str, limit: int) -> None:
+def mine(data: dict[str, list[dict]], limit: int) -> None:
     """List n-grams that several models overuse, compared with human abstracts of the same titles."""
-    data = load(cache, split)
+    chat = [m for m in data if m != "human"]
     known = {w for d in (lex.AI_CLICHES, lex.WEAK_HEDGES, lex.INFLATED_WORDS, lex.EMPTY_INTENSIFIERS) for w in d}
 
     def grams(rows: list[dict]) -> Counter:
@@ -195,14 +249,14 @@ def mine(cache: Path, split: str, limit: int) -> None:
         return counts
 
     human = grams(data["human"])
-    per_model = {m: grams(data[m]) for m in CHAT_MODELS}
-    n_human, n_ai = len(data["human"]), sum(len(data[m]) for m in CHAT_MODELS)
+    per_model = {m: grams(data[m]) for m in chat}
+    n_human, n_ai = len(data["human"]), sum(len(data[m]) for m in chat)
     total: Counter = sum(per_model.values(), Counter())
     rows = []
     for gram, count in total.items():
-        models = sum(per_model[m][gram] / len(data[m]) > 2 * (human[gram] + 0.5) / n_human for m in CHAT_MODELS)
+        models = sum(per_model[m][gram] / len(data[m]) > 2 * (human[gram] + 0.5) / n_human for m in chat)
         value, z = _log_odds(count, n_ai, human[gram], n_human)
-        if count >= 12 and models >= 3 and value > 1.1 and gram not in known:
+        if count >= 12 and models >= min(3, len(chat)) and value > 1.1 and gram not in known:
             rows.append((z, gram, 1000 * count / n_ai, 1000 * human[gram] / n_human, models))
     print("phrase\tAI per 1000\thuman per 1000\tmodels\tz")
     for z, gram, a, h, models in sorted(rows, reverse=True)[:limit]:
@@ -212,21 +266,25 @@ def mine(cache: Path, split: str, limit: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("download", "detect", "local", "phrases", "mine"))
-    parser.add_argument("--cache", type=Path, default=HERE / ".cache" / "raid")
+    parser.add_argument("--dataset", choices=("raid", "hape2", "textsight"), default="hape2")
+    parser.add_argument("--cache", type=Path, default=HERE / ".cache")
     parser.add_argument("--split", choices=("tune", "test"), help="Default: test for detect, tune otherwise.")
     parser.add_argument("--limit", type=int, default=150)
+    parser.add_argument("--model", help="Use the texts of this model only, with phrases and mine.")
     args = parser.parse_args()
-    split = args.split or ("test" if args.command == "detect" else "tune")
     if args.command == "download":
-        download(args.cache)
-    elif args.command == "detect":
-        detect(args.cache, split)
-    elif args.command == "local":
-        local(HERE / "local_generations.json")
+        return download(args.cache, args.dataset)
+    if args.command == "local":
+        return local(HERE / "local_generations.json")
+    data = load(args.cache, args.dataset, args.split or ("test" if args.command == "detect" else "tune"))
+    if args.model:
+        data = {name: data[name] for name in ("human", args.model)}
+    if args.command == "detect":
+        detect(data)
     elif args.command == "phrases":
-        phrases(args.cache, split)
+        phrases(data)
     else:
-        mine(args.cache, split, args.limit)
+        mine(data, args.limit)
 
 
 if __name__ == "__main__":
