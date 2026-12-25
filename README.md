@@ -33,7 +33,38 @@ Telling Claude or Gemini *"write like a human"* rarely sticks because prompts ar
 | [`examples/ai_slop_paper.tex`](examples/ai_slop_paper.tex) | **FAIL** | **0 / 18** | Caught AI clichés (`AI001`), generic openings (`AI002`), bold-lead bullets (`LX001`), ungrounded claims (`LX003`), and hallucinated `\texttt{hyper\_quantum\_sync()}` (`CG001`). |
 | [`examples/human_academic_paper.tex`](examples/human_academic_paper.tex) | **PASS** | **98 / 100** | 0 errors, varied natural rhythm, concrete numbers, and 4 real symbols verified against [`examples/sample_code/optimizer.py`](examples/sample_code/optimizer.py). |
 
-There are also [before-and-after pairs in six fields](examples/fields/README.md), from medicine to history.
+### Sentences Made Easier to Read
+
+Each sentence on the left is flagged by the rule shown. The rewrite on the right passes.
+
+**Phrases that sound like AI**
+
+| Before | After | Rule |
+| --- | --- | --- |
+| This study delves into the intricate interplay between sleep and memory. | This study examines how sleep affects memory. | `AI001` |
+| In today's rapidly evolving landscape, online learning plays a pivotal role in education. | Many universities now teach some of their courses online. | `AI001`, `AI002` |
+| Our findings shed light on soil recovery, paving the way for more sustainable farming. | Our findings show that soil recovers faster when fields rest for a year. | `AI007` |
+| Not only does peer review save time, but it also improves drafts. | Peer review saves time and improves drafts. | `ST001` |
+
+**Wordy sentences**
+
+| Before | After | Rule |
+| --- | --- | --- |
+| It is worth noting that the sensor was utilized in order to measure humidity. | The sensor measured humidity. | `AI003`, `AI005` |
+| Due to the fact that the sample was small, we did not compare age groups. | Because the sample was small, we did not compare age groups. | `AI003` |
+| We conduct an evaluation of the two models. | We evaluate the two models. | `AI004` |
+
+**Sentences that carry too much**
+
+| Before | After | Rule |
+| --- | --- | --- |
+| Although the survey, which was sent to every student who had enrolled in the course during the first semester, received fewer answers than we had expected, the answers that we did receive were detailed enough to show why so many students had stopped attending the lectures. | We sent the survey to every student enrolled in the first semester. Fewer students answered than we expected. Even so, their answers explained why so many had stopped attending the lectures. | `RD001` |
+| The model was trained on 1,200 images; the images came from three hospitals; two radiologists labeled them; disagreements went to a third. | We trained the model on 1,200 images from three hospitals. Two radiologists labeled each image, and a third settled any disagreement. | `RD006` |
+| Accuracy rose from 71.2% to 84.5%, recall from 65.1% to 79.8%, precision from 70.4% to 82.3%, and F1 from 67.6% to 81.0%. | Accuracy rose from 71.2% to 84.5%. Recall, precision, and F1 improved by similar amounts (Table 2). | `RD008` |
+
+The linter finds the problem and suggests a fix, but most of these rewrites need a person or an agent. `--fix` only makes safe replacements, such as *"due to the fact that"* → *"because"*. When a vague sentence needs a fact, as in the soil example, take it from your own results. The sentences and numbers above are invented.
+
+For whole paragraphs, see the [before-and-after pairs in six fields](examples/fields/README.md), from medicine to history.
 
 ---
 
