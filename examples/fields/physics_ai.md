@@ -1,0 +1,3 @@
+# Noise in superconducting sensors
+
+Superconducting sensors have garnered considerable attention owing to their remarkable sensitivity, enabling transformative applications across diverse fields. Nevertheless, low-frequency noise remains a fundamental challenge, limiting the full potential of these devices. By leveraging advanced fabrication techniques, we demonstrate a novel approach for noise suppression, paving the way for scalable and robust sensing platforms. These advancements represent a significant step forward, underscoring the intricate relationship between material properties and device performance.

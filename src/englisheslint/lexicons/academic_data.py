@@ -59,8 +59,6 @@ AI_CLICHES: dict[str, str] = {
     "cannot be overstated": "is high (state the measurable impact instead)",
     "indispensable tool": "essential tool",
     "transformative potential": "potential impact (be concrete)",
-    "synergistic": "combined or joint",
-    "synergy": "combined effect",
     "spearhead": "lead",
     "bolster": "strengthen or support",
     "underscore": "emphasize or show",
@@ -68,9 +66,23 @@ AI_CLICHES: dict[str, str] = {
     "underscoring": "emphasizing or showing",
 }
 
-# AI007: Phrases that AI abstracts use several times more often than human abstracts on the same titles.
+# AI001 phrases that human papers also contain now and then (benchmarks/RESULTS.md): one alone is only a warning.
+# The other AI001 phrases did not occur once in the human papers, so each of them is an error.
+ALSO_HUMAN: frozenset[str] = frozenset(
+    {
+        "a myriad of", "a testament to", "at the forefront of", "bolster", "burgeoning", "cornerstone of",
+        "double-edged sword", "ever-evolving", "game-changer", "holistic view", "in the realm of", "myriad of",
+        "nuanced understanding", "of paramount importance", "paradigm shift", "paramount importance", "pivotal role",
+        "poised to", "rapidly evolving", "realm of", "seamless integration", "spearhead", "underscore",
+        "underscore the importance", "underscores", "underscores the importance", "underscoring",
+    }
+)  # fmt: skip
+
+# AI007: Phrases that AI uses several times more often than people do in the same kind of text (benchmarks/RESULTS.md).
 # Each one is normal on its own, so the rule reports them only when several occur close together.
+_NEED_VERBS = r"(?:is|are|should|will|could|must|may|can|into|to)"
 OVERUSED_BY_AI: list[tuple[str, str, str]] = [
+    # Most typical of the abstracts by models of 2022-2023
     ("implications", r"(?:important|significant|practical|broad|profound) implications", "state the implication itself"),
     ("valuable", r"valuable (?:insight|tool|resource|contribution)s?", "name what the reader learns"),
     (
@@ -88,7 +100,6 @@ OVERUSED_BY_AI: list[tuple[str, str, str]] = [
         r"(?:a|our) novel (?:approach|framework|method) (?:to|for|that|called|based)",
         "say what the method does; readers judge novelty",
     ),
-    ("future research", r"future (?:research|studies)(?: directions?)?", "name the open question"),
     ("the field of", r"(?:in|to) the field of", "in"),
     ("shed light on", r"shed(?:s|ding)? (?:new )?light on", "explain or show"),
     ("comprehensive", r"(?:a|our) comprehensive", "state the scope, such as the number of cases"),
@@ -101,11 +112,122 @@ OVERUSED_BY_AI: list[tuple[str, str, str]] = [
     ("leverages", r"leverages|leveraging", "uses"),
     ("utilizes", r"utilizes|utilizing", "uses"),
     ("promising", r"a promising (?:approach|solution|avenue|direction|tool|method)", "give the evidence"),
-    ("address challenges", r"(?:address(?:es|ing)?|tackle|overcome) (?:the|these|this) challenges?", "name the problem"),
     ("wide range of", r"(?:a )?wide range of", "list the cases or give their number"),
     ("enhance", r"enhanc(?:e|es|ing)", "improve, or give the measured change"),
     ("potential to", r"(?:has|have|holds?) the potential to", "can, or may"),
     ("making it", r"making (?:it|them) (?:an? |well[- ]suited|suitable|ideal|particularly)", "start a new sentence"),
+    # Most typical of the article continuations by models of 2024-2025
+    (
+        "trailing -ing clause",
+        r"(?<=, )(?:\w+ly )?(?:highlighting|underscoring|emphasi[sz]ing|suggesting|enabling|allowing|ensuring|fostering|"
+        r"creating|providing|reflecting|contributing|facilitating|offering|improving|enhancing|necessitating|"
+        r"complicating|reinforcing|paving|shaping|(?:potentially|thereby|ultimately) \w+ing)",
+        "end the sentence at the comma, then state the consequence with its evidence",
+    ),
+    (
+        "crucial",
+        r"(?:is|are|be|remains?|becomes?|plays? an?) (?:\w+ly )?(?:crucial|vital|pivotal|essential|critical|paramount|"
+        r"imperative)(?= (?:for|to|role|in|that))",
+        "say what fails without it",
+    ),
+    ("interplay", r"interplay", "interaction, or name how one affects the other"),
+    ("nuanced", r"nuanced?|nuances", "name the distinction"),
+    ("intricate", r"intricate|intricacies|intricately", "complex, or describe the parts"),
+    ("tailored", r"tailored|tailoring", "say what was adapted, and to what"),
+    ("foster", r"foster(?:s|ed|ing)?", "encourage, support, or cause"),
+    (
+        "further research",
+        r"(?:further|future|more|additional|continued) (?:research|studies|work|investigations?|exploration)"
+        rf"(?: directions?| \w+)? {_NEED_VERBS}|future (?:research|studies) directions?",
+        "name the open question",
+    ),
+    (
+        "these challenges",
+        r"(?:these|such|this) (?:challenges?|complexit(?:y|ies)|limitations|advancements|considerations)",
+        "name the problem",
+    ),
+    ("advancements", r"advancements?", "advances, or name them"),
+    ("closing signpost", r"(?:in conclusion|in summary|in essence|ultimately)(?=,)", "delete the signpost"),
+    ("complexities", r"complexities", "name the difficulty"),
+    ("holistic", r"holistic\w*", "list what is covered"),
+    ("landscape", r"landscapes? of|(?:evolving|changing|current|regulatory) landscape", "name the field or the market"),
+    ("ensuring that", r"ensuring(?: that)?", "so that, or name the check"),
+    (
+        "despite these",
+        r"despite (?:these|this|the|its|their) (?:\w+ )?(?:advances?|advancements?|challenges?|limitations?|promis\w+|"
+        r"progress|benefits|potential|advantages)",
+        "state the remaining problem directly",
+    ),
+    (
+        "continues to",
+        r"continues? to (?:evolve|be|grow|play|pose|shape|drive|advance|present|expand)|continued",
+        "give the period or the trend",
+    ),
+    (
+        "deeper understanding",
+        r"(?:deeper|better|comprehensive|nuanced|holistic|thorough|fuller|more \w+) understanding",
+        "say what is now known",
+    ),
+    (
+        "can significantly",
+        r"(?:can|could|may|might|would) (?:\w+ly )?(?:significantly|substantially|greatly|profoundly|fundamentally|"
+        r"dramatically)|significantly (?:enhance|improve|impact|influence|affect|reduce|alter)s?",
+        "give the size of the effect",
+    ),
+    ("not merely", r"not (?:merely|simply|just)|merely", "say what it is, not what it is not"),
+    ("mitigate", r"mitigat\w+", "reduce or prevent"),
+    ("robust", r"robust", "name the condition under which it holds"),
+    (
+        "highlight the importance",
+        r"(?:highlight|underscore|emphasi[sz]e|underline)(?:s|d|ing)? (?:the|a) (?:\w+ )?(?:importance|need|necessity|"
+        r"potential|complexity|role|significance|critical|value|intricate)",
+        "state the consequence",
+    ),
+    (
+        "by leveraging",
+        r"by (?:leveraging|integrating|incorporating|fostering|harnessing|embracing|understanding|combining|addressing|"
+        r"elucidating)",
+        "name the step you took",
+    ),
+    ("synergy", r"synerg\w+", "combined effect, unless it is the technical term"),
+    (
+        "represents a",
+        r"represents? an? (?:critical|crucial|significant|fundamental|key|promising|substantial|important|pivotal|major|"
+        r"vital|compelling|powerful|considerable)",
+        "is, or give the evidence",
+    ),
+    (
+        "careful consideration",
+        r"careful (?:consideration|attention|balanc\w+|design|selection|calibration|optimi[sz]ation|integration|"
+        r"management)|warrants?",
+        "say what must be checked",
+    ),
+    ("translate into", r"translat(?:e|es|ing) (?:\w+ )?(?:into|to|these|this|findings)", "turn into, or name the use"),
+    (
+        "will be essential",
+        r"will (?:be (?:\w+ )?(?:essential|critical|crucial|necessary|key|vital|important|required|needed)|require|depend|"
+        r"help|enable)",
+        "say who must do what",
+    ),
+    ("scalable", r"scalable|scalability", "give the size you tested"),
+    (
+        "holds promise",
+        r"(?:hold|show|offer)s? (?:\w+ )?(?:promise|potential|opportunities|insights|advantages)",
+        "give the evidence",
+    ),
+    ("across contexts", r"across (?:different|diverse|multiple|various|varying|varied)", "name the cases"),
+    ("beyond", r"^beyond|extends? beyond|go(?:es)? beyond", "also, or start with the claim"),
+    (
+        "while maintaining",
+        r"while (?:simultaneously |also )?(?:maintaining|minimi[sz]ing|preserving|ensuring|reducing|maximi[sz]ing)",
+        "give both measurements",
+    ),
+    ("shaping", r"shap(?:e|es|ing) (?:the|our|how|both|future|their|its)", "affect, or say how"),
+    (
+        "inform",
+        r"inform(?:s|ing)? (?:the|future|policy|more|both|targeted|design|clinical|practice|strategies|decision\w*)",
+        "say which decision changes",
+    ),
 ]
 
 # AI002: Generic throat-clearing openings (checked at start of paragraphs/sections)

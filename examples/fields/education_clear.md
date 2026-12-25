@@ -1,0 +1,3 @@
+# Feedback in first-year writing courses
+
+Students in large writing courses wait about two weeks for comments on a draft. Many have started the next assignment by then. We asked whether comments from classmates, returned within two days, would help more than late comments from the teacher. The study covered 212 first-year students in eight sections. Sections were assigned to one of the two conditions by lot. Students who received early peer comments changed more of their draft: 18 sentences on average, against 11 in the other group. Their final grades were the same. Early comments led to more revision, but not to better essays.

@@ -1,0 +1,3 @@
+# Grain prices in port cities
+
+The history of grain markets in early modern port cities offers a rich tapestry of economic and social interactions. Merchants navigated intricate networks of credit and trust, fostering resilience in the face of recurrent shortages. These complexities underscore the pivotal role of institutions in shaping market outcomes, reflecting broader patterns of commercial transformation. By examining municipal records, this study sheds light on the nuanced strategies through which local authorities sought to mitigate scarcity, contributing to a deeper understanding of premodern governance.

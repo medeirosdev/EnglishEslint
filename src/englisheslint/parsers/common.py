@@ -72,7 +72,14 @@ _ALPHA_WORD_RE = re.compile(r"[A-Za-z]+")
 _CITATION_MARKER_RE = re.compile(
     r"\\(?:cite|citep|citet|parencite|textcite|autocite|footcite|citeauthor|citeyear)\*?(?:\[[^\]]*\])*\{[^}]+\}"
     r"|\[\d+(?:\s*[-,–]\s*\d+)*\]"
-    r"|\([A-Z][A-Za-z-]+(?:\s+(?:et\s+al\.|and\s+[A-Z][A-Za-z-]+))?,?\s+(?:19|20)\d{2}[a-z]?\)"
+)
+# Author-date citations typed by hand: (Smith and Lee, 2010; Wu et al. 2012, p. 3), and the year in "Smith (2010)"
+_YEAR = r"(?:1[6-9]|20)\d{2}[a-z]?"
+_MONTHS = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+_AUTHOR_DATE_RE = re.compile(
+    rf"\((?!(?:\w+ )?{_MONTHS}\b)(?=[^()]*[A-ZÀ-Ý])[^()]{{2,400}}?[\w.\]],?\s\[?(?:{_YEAR}(?![\d%])|in press|forthcoming)"
+    rf"(?:\s*[,;:/–-][^()]*)?\]?\)"
+    rf"|(?<=[\w.’'])\s?\({_YEAR}(?:\s*[,;/–-]\s*{_YEAR})*(?:\s*[,:]\s*(?:pp?\.)?\s*\d+(?:[–-]\d+)?)?\)"
 )
 _MATH_TOKEN = "MATHTOKEN"
 _CITE_TOKEN = "CITETOKEN"
@@ -264,6 +271,7 @@ def build_paragraph(
     mapped = mapped.sub(_WS_RE, " ").strip()
     if not mapped.text:
         return None
+    mapped = mapped.sub(_AUTHOR_DATE_RE, " " + _CITE_TOKEN)
 
     sentences: list[Sentence] = []
     start = 0

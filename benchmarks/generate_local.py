@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from raid import split_of  # noqa: E402
+from detection import split_of  # noqa: E402
 
 TASK = (
     "Write the Introduction (about 250 words), a short list of contributions, and the Conclusion (about 120 words) "

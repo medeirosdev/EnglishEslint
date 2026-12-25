@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0
+
+### Changed
+
+- `AI007` knows 36 more stock phrases, taken from models of 2024 and 2025. It reports them when 3 different ones stand within 200 words. How many make an error depends on the length of the text.
+- `AI001` clichés that people also use, such as "paradigm shift", are warnings when they stand alone. Setting `AI001: error` in the configuration restores the old behavior.
+- `ST001` (formulaic contrasts) is a warning by default.
+- "synergy" and "synergistic" moved from `AI001` to `AI007`, because they are technical terms in pharmacology.
+- New configuration files no longer set the severity of `AI001`, `AI002`, and `ST001`.
+
+### Added
+
+- The `academic-journal` profile, for medicine, biology, and the social sciences.
+- Example texts in six fields, before and after rewriting.
+- Benchmarks on 484 more human papers, on 8 AI models of 2024 and 2025, and a robustness check.
+
+### Fixed
+
+- Author-date citations typed by hand, such as "(Smith, 2010; Lee, 2011)", no longer count as words, commas, semicolons, or parentheses of the sentence.
+
 ## 0.3.0
 
 ### Changed

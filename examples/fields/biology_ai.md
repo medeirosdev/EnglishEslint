@@ -1,0 +1,3 @@
+# Soil microbes under drought
+
+Soil microbial communities play a crucial role in ecosystem functioning, regulating nutrient cycling and shaping plant productivity. The intricate interplay between drought and microbial diversity remains poorly understood, highlighting the need for more comprehensive investigation. By integrating sequencing data with soil measurements, this study provides valuable insights into how microbial communities respond to water stress. Fungal networks demonstrated robust resilience, while bacterial populations declined significantly, underscoring the importance of tailored conservation strategies. Ultimately, a deeper understanding of these dynamics will be essential for fostering sustainable land management.

@@ -51,7 +51,7 @@ class FormulaicContrastRule(BaseRule):
         ai_pattern=True,
         name="formulaic-ai-contrast",
         category="structural",
-        default_severity=Severity.ERROR,
+        default_severity=Severity.WARNING,
         description="Flags repetitive AI rhetorical contrasts ('It is not just X, it is Y', 'Not only... but also').",
         why="Formulaic binary contrasts are one of the strongest structural fingerprints of LLM prose.",
         example_bad="It is not just a faster cache; it is a fundamental rethinking of memory access.",

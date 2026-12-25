@@ -1,0 +1,3 @@
+# Minimum wages and small firms
+
+The relationship between minimum wage policy and small business employment represents a critical area of inquiry for policymakers. This nuanced landscape is shaped by complex interactions between labor costs, consumer demand, and regional conditions, making it essential to consider local contexts. Our findings demonstrate that moderate wage increases can significantly enhance worker retention while simultaneously maintaining employment levels. Despite these promising results, challenges remain in translating findings into effective policy. Future research should explore the multifaceted mechanisms underlying these effects, paving the way for more holistic approaches.

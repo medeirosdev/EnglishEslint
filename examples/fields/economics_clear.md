@@ -1,0 +1,3 @@
+# Minimum wages and small firms
+
+Small firms often say that a higher minimum wage would force them to cut jobs. We test this claim with payroll records from 3,140 restaurants in two neighboring states. One state raised its minimum wage from $9 to $11 in 2016. The other did not. Employment in the two groups moved together before the change and for three years after it: the difference was 0.4%, with a confidence interval from -1.1% to 1.9%. Turnover fell by 12% in the state with the higher wage. We cannot say whether larger increases would have the same effect, because no state in our sample went above $11.

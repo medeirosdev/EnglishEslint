@@ -8,7 +8,7 @@ from pathlib import Path
 from englisheslint.config import PROFILES
 
 DEFAULT_CONFIG_YAML = """# EnglishEslint configuration
-# Profiles: academic-clear | academic-strict | academic-simple | report-tech
+# Profiles: academic-clear | academic-journal | academic-strict | academic-simple | report-tech
 profile: {profile}
 
 # Every profile setting can be overridden (see `englisheslint profiles`)
@@ -18,9 +18,7 @@ profile: {profile}
 
 # Override individual rule severities: off | info | warning | error
 rules:
-  AI001: error
-  AI002: error
-  ST001: error
+  # AI001: error   # also for clichés that people use, such as "paradigm shift"
 
 # Project-specific banned phrases, reported as CB001 (optional)
 custom_banlist:

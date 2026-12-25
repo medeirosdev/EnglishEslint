@@ -1,0 +1,3 @@
+# Soil microbes under drought
+
+Drought changes which microbes live in soil, but few studies have followed the same plots for more than one season. We sampled 24 grassland plots every month for two years. Half of them were covered to block 60% of the rain. In the dry plots, bacterial richness fell by 31% within four months. Fungal richness did not change. When the covers came off, bacteria needed eight months to recover, and nitrogen mineralization recovered at the same pace. Managers who plan for dry years should therefore expect a slow return of nitrogen supply, even after normal rain comes back.
